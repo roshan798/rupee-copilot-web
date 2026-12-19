@@ -5,8 +5,6 @@ export interface NavItem {
   label: string;
   icon: LucideIcon;
   adminOnly?: boolean;
-  /** Not wired to the backend yet. */
-  comingSoon?: boolean;
 }
 
 export const NAV_ITEMS: readonly NavItem[] = [
@@ -18,5 +16,5 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/categories', label: 'Categories', icon: Tags },
   { to: '/profile', label: 'Profile & security', icon: UserCircle },
   { to: '/admin/users', label: 'Users', icon: Users, adminOnly: true },
-  { to: '/copilot', label: 'AI Copilot', icon: Sparkles, comingSoon: true },
+  { to: '/ai-copilot', label: 'AI Copilot', icon: Sparkles },
 ];

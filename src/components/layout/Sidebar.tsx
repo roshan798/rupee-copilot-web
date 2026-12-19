@@ -1,5 +1,4 @@
 import { NavLink } from 'react-router-dom';
-import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/features/auth/AuthContext';
 import { cn } from '@/lib/utils';
 import { NAV_ITEMS } from './navigation';
@@ -38,38 +37,24 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         </p>
       </div>
       <nav aria-label="Main" className="flex flex-1 flex-col gap-1 px-3">
-        {items.map(({ to, label, icon: Icon, comingSoon }) =>
-          comingSoon ? (
-            <span
-              key={to}
-              aria-disabled
-              className="flex cursor-not-allowed items-center gap-3 rounded-xl px-3.5 py-3 text-sm text-muted-foreground/70"
-            >
-              <Icon className="h-4 w-4" />
-              {label}
-              <Badge variant="outline" className="ml-auto px-1.5 py-0 text-[10px]">
-                Soon
-              </Badge>
-            </span>
-          ) : (
-            <NavLink
-              key={to}
-              to={to}
-              onClick={onNavigate}
-              className={({ isActive }) =>
-                cn(
-                  'relative flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  isActive
-                    ? 'bg-primary/10 text-primary before:absolute before:inset-y-2.5 before:left-0 before:w-1 before:rounded-full before:bg-primary'
-                    : 'text-muted-foreground hover:bg-secondary/80 hover:text-foreground',
-                )
-              }
-            >
-              <Icon className="h-[1.125rem] w-[1.125rem]" />
-              {label}
-            </NavLink>
-          ),
-        )}
+        {items.map(({ to, label, icon: Icon }) => (
+          <NavLink
+            key={to}
+            to={to}
+            onClick={onNavigate}
+            className={({ isActive }) =>
+              cn(
+                'relative flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                isActive
+                  ? 'bg-primary/10 text-primary before:absolute before:inset-y-2.5 before:left-0 before:w-1 before:rounded-full before:bg-primary'
+                  : 'text-muted-foreground hover:bg-secondary/80 hover:text-foreground',
+              )
+            }
+          >
+            <Icon className="h-[1.125rem] w-[1.125rem]" />
+            {label}
+          </NavLink>
+        ))}
       </nav>
       {user && (
         <div className="mx-3 mt-6 rounded-2xl border border-border/70 bg-background/80 p-3">

@@ -16,6 +16,7 @@
 - [x] Recurring Transactions: list, create, edit, pause/resume, delete, and protected `/recurring` navigation
 - [x] Notifications: unread count polling, all/unread dropdown, optimistic mark-read actions
 - [x] Monthly snapshots: protected `/snapshots` view, newest-first summaries, on-demand detail modal
+- [x] AI Copilot demo: protected `/ai-copilot` mock-only chat and simulated pipeline trace (no backend calls)
 - [x] Responsive layout + light/dark theme
 - [x] `lint`, `typecheck`, `build` pass
 
@@ -25,9 +26,9 @@
 - [ ] Unit tests (format/dates/schemas) and Playwright smoke tests for auth + ledger
 - [ ] Confirm what the backend does to the session after password change / deactivation and adapt UX
 
-## Stage 6 — AI Copilot (blocked: no API in spec)
-- [ ] Chat/insights UI — wait for endpoints; sidebar entry is a disabled placeholder (`components/layout/navigation.ts`)
-- [ ] Do NOT mock Copilot endpoints. Add types + `api/endpoints/copilot.ts` once the spec ships.
+## Stage 6 — AI Copilot (backend integration blocked: no API in spec)
+- [x] Isolated visual demo with clearly labeled local dummy data; does not call or mock backend endpoints.
+- [ ] Replace the demo with API-backed chat/insights only after the OpenAPI contract ships; add types + `api/endpoints/copilot.ts` then.
 
 ## Known gaps
 - Email verification / password reset flows: no endpoints.

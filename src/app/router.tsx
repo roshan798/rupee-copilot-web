@@ -21,6 +21,9 @@ const RecurringPage = lazy(() =>
 const SnapshotsPage = lazy(() =>
   import('@/features/snapshots/SnapshotsPage').then((m) => ({ default: m.SnapshotsPage })),
 );
+const AiCopilotPage = lazy(() =>
+  import('@/features/aiCopilot/AiCopilotPage').then((m) => ({ default: m.AiCopilotPage })),
+);
 const ProfilePage = lazy(() => import('@/features/profile/ProfilePage').then((m) => ({ default: m.ProfilePage })));
 const AdminUsersPage = lazy(() => import('@/features/admin/AdminUsersPage').then((m) => ({ default: m.AdminUsersPage })));
 
@@ -47,6 +50,7 @@ export const router = createBrowserRouter([
               { path: '/transactions', element: <TransactionsPage /> },
               { path: '/recurring', element: <RecurringPage /> },
               { path: '/snapshots', element: <SnapshotsPage /> },
+              { path: '/ai-copilot', element: <AiCopilotPage /> },
               { path: '/budgets', element: <BudgetsPage /> },
               { path: '/categories', element: <CategoriesPage /> },
               { path: '/profile', element: <ProfilePage /> },
