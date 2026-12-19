@@ -20,6 +20,7 @@ function useInvalidateCategoryDependents() {
       qc.invalidateQueries({ queryKey: qk.expenses.all }),
       qc.invalidateQueries({ queryKey: qk.budgets.all }),
       qc.invalidateQueries({ queryKey: qk.analytics.all }),
+      qc.invalidateQueries({ queryKey: qk.recurring.all }),
     ]);
 }
 

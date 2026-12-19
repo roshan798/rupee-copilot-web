@@ -1,4 +1,4 @@
-import { LayoutDashboard, PiggyBank, ReceiptText, Sparkles, Tags, UserCircle, Users, type LucideIcon } from 'lucide-react';
+import { LayoutDashboard, PiggyBank, ReceiptText, Repeat2, Sparkles, Tags, UserCircle, Users, type LucideIcon } from 'lucide-react';
 
 export interface NavItem {
   to: string;
@@ -12,6 +12,7 @@ export interface NavItem {
 export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/transactions', label: 'Transactions', icon: ReceiptText },
+  { to: '/recurring', label: 'Recurring', icon: Repeat2 },
   { to: '/budgets', label: 'Budgets', icon: PiggyBank },
   { to: '/categories', label: 'Categories', icon: Tags },
   { to: '/profile', label: 'Profile & security', icon: UserCircle },

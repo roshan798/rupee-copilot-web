@@ -22,7 +22,7 @@ src/
                   MonthPicker, StatusBadge, StatCard, PageHeader, ErrorBoundary, ErrorState, EmptyState …
     layout/       AppLayout, Sidebar, Topbar, navigation
     charts/       CategoryDonut, MerchantsChart, IncomeExpenseChart, BudgetUtilizationChart, ChartCard
-  features/       auth, profile, admin, categories, transactions, budgets, dashboard (hooks/schemas/pages)
+  features/       auth, profile, admin, categories, transactions, recurring, budgets, dashboard (hooks/schemas/pages)
   app/            providers, router, guards, theme
   pages/          NotFound, Forbidden, RouteError
 ```

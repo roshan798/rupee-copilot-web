@@ -7,6 +7,9 @@ export type CategoryType = (typeof CATEGORY_TYPES)[number];
 export const PAYMENT_METHODS = ['UPI', 'CARD', 'CASH', 'NET_BANKING'] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
+export const RECURRENCE_FREQUENCIES = ['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY'] as const;
+export type RecurrenceFrequency = (typeof RECURRENCE_FREQUENCIES)[number];
+
 export const BUDGET_STATUSES = ['SAFE', 'WARNING', 'EXCEEDED'] as const;
 export type BudgetStatus = (typeof BUDGET_STATUSES)[number];
 
@@ -173,6 +176,40 @@ export interface BudgetStatusResponse {
   remainingBalance: number;
   percentageUsed: number;
   status: BudgetStatus;
+}
+
+// ---- Recurring transactions -----------------------------------------------
+export interface CreateRecurringRequest {
+  amount: number;
+  description?: string;
+  merchant?: string;
+  paymentMethod: PaymentMethod;
+  frequency: RecurrenceFrequency;
+  nextRunDate: LocalDate;
+  categoryId: number;
+}
+export interface UpdateRecurringRequest {
+  amount?: number;
+  description?: string;
+  merchant?: string;
+  paymentMethod?: PaymentMethod;
+  frequency?: RecurrenceFrequency;
+  nextRunDate?: LocalDate;
+  categoryId?: number;
+  active?: boolean;
+}
+export interface RecurringResponse {
+  id: number;
+  amount: number;
+  description: string | null;
+  merchant: string | null;
+  paymentMethod: PaymentMethod;
+  frequency: RecurrenceFrequency;
+  nextRunDate: LocalDate;
+  active: boolean;
+  categoryId: number;
+  categoryName: string;
+  categoryType: CategoryType;
 }
 
 // ---- Analytics -------------------------------------------------------------

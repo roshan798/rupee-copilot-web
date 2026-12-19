@@ -13,6 +13,7 @@
 - [x] Ledger: server paging/sort, month/year/category filters, CRUD, detail drawer, period totals
 - [x] Budgets: set/update, status cards (SAFE/WARNING/EXCEEDED), utilization chart
 - [x] Dashboard: KPIs, MoM change, category donut (spending/income), top merchants, 6-month income vs expenses, budget utilization
+- [x] Recurring Transactions: list, create, edit, pause/resume, delete, and protected `/recurring` navigation
 - [x] Responsive layout + light/dark theme
 - [x] `lint`, `typecheck`, `build` pass
 
@@ -29,3 +30,4 @@
 ## Known gaps
 - Email verification / password reset flows: no endpoints.
 - Native date input styling varies by browser.
+- `/api/v1/notifications` and `/api/v1/snapshots`: backend-ready / pending controller exposure; no frontend endpoints or mocked UI yet.

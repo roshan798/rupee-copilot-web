@@ -3,6 +3,10 @@ import type { CategoryType, ExpenseListParams, PageParams } from './types';
 export const qk = {
   me: ['me'] as const,
   categories: (type?: CategoryType) => ['categories', type ?? 'ALL'] as const,
+  recurring: {
+    all: ['recurring'] as const,
+    list: ['recurring', 'list'] as const,
+  },
   expenses: {
     all: ['expenses'] as const,
     list: (params: ExpenseListParams) => ['expenses', 'list', params] as const,

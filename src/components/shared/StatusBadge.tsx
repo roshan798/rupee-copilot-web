@@ -10,6 +10,7 @@ const STATUS_MAP: Record<string, { label: string; variant: Variant }> = {
   SUSPENDED: { label: 'Suspended', variant: 'destructive' },
   PENDING_VERIFICATION: { label: 'Pending verification', variant: 'warning' },
   DEACTIVATED: { label: 'Deactivated', variant: 'secondary' },
+  PAUSED: { label: 'Paused', variant: 'secondary' },
   EXPENSE: { label: 'Expense', variant: 'destructive' },
   INCOME: { label: 'Income', variant: 'success' },
   ADMIN: { label: 'Admin', variant: 'info' },
