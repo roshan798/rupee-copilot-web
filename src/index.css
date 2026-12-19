@@ -1,0 +1,81 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 25% 97%;
+    --foreground: 224 40% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 224 40% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 224 40% 12%;
+    --primary: 231 50% 31%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 20% 94%;
+    --secondary-foreground: 224 40% 16%;
+    --muted: 220 20% 94%;
+    --muted-foreground: 220 12% 38%;
+    --accent: 231 60% 95%;
+    --accent-foreground: 231 50% 24%;
+    --destructive: 0 68% 46%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 152 60% 27%;
+    --success-foreground: 0 0% 100%;
+    --warning: 32 92% 40%;
+    --warning-foreground: 0 0% 100%;
+    --border: 220 16% 88%;
+    --input: 220 16% 84%;
+    --ring: 231 50% 40%;
+    --radius: 0.5rem;
+    color-scheme: light;
+  }
+
+  .dark {
+    --background: 228 28% 8%;
+    --foreground: 210 30% 95%;
+    --card: 228 26% 11%;
+    --card-foreground: 210 30% 95%;
+    --popover: 228 26% 12%;
+    --popover-foreground: 210 30% 95%;
+    --primary: 231 85% 80%;
+    --primary-foreground: 228 40% 12%;
+    --secondary: 228 20% 17%;
+    --secondary-foreground: 210 30% 95%;
+    --muted: 228 20% 17%;
+    --muted-foreground: 220 14% 68%;
+    --accent: 228 30% 20%;
+    --accent-foreground: 231 85% 88%;
+    --destructive: 0 80% 68%;
+    --destructive-foreground: 228 40% 10%;
+    --success: 152 55% 52%;
+    --success-foreground: 228 40% 10%;
+    --warning: 38 95% 58%;
+    --warning-foreground: 228 40% 10%;
+    --border: 228 16% 20%;
+    --input: 228 16% 26%;
+    --ring: 231 85% 80%;
+    color-scheme: dark;
+  }
+
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

@@ -1,0 +1,10 @@
+---
+description: Rules for the API layer, server state and error handling
+globs: src/api/**/*.ts,src/features/**/hooks.ts,src/lib/notify.ts
+alwaysApply: false
+---
+- All HTTP through `src/api/client.ts` (`request`/`requestData`); endpoint fns in `src/api/endpoints/*`; components never import axios.
+- Unwrap the `ApiResponse<T>` envelope in the client only. Throw `ApiError` (status, code, fieldErrors).
+- 401 → single-flight `/auth/refresh` then replay; failure → `onAuthExpired`. Auth endpoints use `skipAuthRefresh`.
+- Query keys only from `src/api/queryKeys.ts`. Mutations must invalidate every affected key family.
+- Forms: `handleFormError(err, setError, fields, aliases)`. Other failures: `notifyError(err)`.

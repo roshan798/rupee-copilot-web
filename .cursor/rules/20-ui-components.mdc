@@ -1,0 +1,11 @@
+---
+description: Rules for components, forms, charts and styling
+globs: src/components/**/*.tsx,src/features/**/*.tsx,src/pages/**/*.tsx
+alwaysApply: false
+---
+- Reuse `src/components/shared/*` (DataTable, Modal, Drawer, ConfirmDialog, StatusBadge, StatCard, PageHeader, FormField, CurrencyInput, DatePicker, ChartCard, ErrorState, EmptyState). Don't re-implement.
+- Primitives come from `src/components/ui` (Radix + Tailwind). Use theme tokens (`bg-card`, `text-muted-foreground`, …), never hard-coded greys.
+- Forms: react-hook-form + zod (`zodResolver`), `aria-invalid`, errors through `FormField`.
+- Tables: server-side pagination/sorting through `DataTable`; always handle loading, empty and error states.
+- Charts: wrap in `ChartCard`; colours/tooltips from `components/charts/chartTheme.ts`.
+- Pages are lazy-loaded in `src/app/router.tsx`; export named components.

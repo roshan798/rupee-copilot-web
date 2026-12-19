@@ -1,0 +1,12 @@
+---
+description: Core non-negotiables for RupeeCopilot Web
+alwaysApply: true
+---
+- OpenAPI spec is the only source of truth. Never invent endpoints/fields. Stage 6 AI Copilot has no API yet — leave placeholders in `docs/TASKS.md`.
+- TypeScript strict, **no `any`**, no `@ts-ignore`. Types in `src/api/types.ts` mirror the spec.
+- No `console.*`; use `createLogger` from `src/lib/logger.ts`. Never log tokens/passwords/cookies/CSRF.
+- Money via `formatINR` (₹, en-IN, 2 decimals). Dates are ISO `yyyy-MM-dd` strings via `src/lib/dates.ts`.
+- Cookie JWT + CSRF only; no tokens in localStorage.
+- Before finishing: `npm run lint && npm run typecheck && npm run build`.
+- Read `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/TASKS.md` for context; update TASKS.md on milestones.
+- Commits: `feat:` / `fix:` / `docs:`.

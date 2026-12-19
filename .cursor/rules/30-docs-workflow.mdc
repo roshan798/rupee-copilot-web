@@ -1,0 +1,8 @@
+---
+description: Keep project docs truthful
+globs: docs/**/*.md
+alwaysApply: false
+---
+- `PRD.md` = WHAT/WHY (product truth). `ARCHITECTURE.md` = HOW (technical truth). `TASKS.md` = WHEN/NEXT (execution state).
+- When code changes structure or decisions, update ARCHITECTURE.md in the same change. Tick/append TASKS.md for every milestone.
+- Don't document features that don't exist; mark planned work explicitly.
