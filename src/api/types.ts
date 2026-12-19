@@ -234,3 +234,30 @@ export interface DashboardSummaryResponse {
   categoryBreakdown: CategorySpendSummary[];
   topMerchants: MerchantSpendSummary[];
 }
+
+// ---- Notifications ---------------------------------------------------------
+export interface NotificationItem {
+  id: number;
+  title: string;
+  message: string;
+  type: string;
+  read: boolean;
+  createdAt: DateTime;
+}
+
+export interface NotificationUnreadCount {
+  unreadCount: number;
+}
+
+// ---- Monthly snapshots -----------------------------------------------------
+export interface MonthlySnapshot {
+  id: number;
+  year: number;
+  month: number;
+  totalIncome: number;
+  totalSpent: number;
+  savingsRate: number;
+  topCategory: string | null;
+  topMerchant: string | null;
+  createdAt: DateTime;
+}

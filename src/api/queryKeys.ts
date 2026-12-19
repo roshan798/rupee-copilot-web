@@ -24,6 +24,17 @@ export const qk = {
     all: ['analytics'] as const,
     summary: (month: number, year: number) => ['analytics', 'summary', month, year] as const,
   },
+  notifications: {
+    all: ['notifications'] as const,
+    lists: ['notifications', 'list'] as const,
+    list: (unreadOnly: boolean) => ['notifications', 'list', unreadOnly] as const,
+    unreadCount: ['notifications', 'unread-count'] as const,
+  },
+  snapshots: {
+    all: ['snapshots'] as const,
+    list: ['snapshots', 'list'] as const,
+    detail: (year: number, month: number) => ['snapshots', 'detail', year, month] as const,
+  },
   users: {
     all: ['users'] as const,
     list: (params: PageParams) => ['users', 'list', params] as const,

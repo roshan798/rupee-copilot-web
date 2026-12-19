@@ -23,6 +23,8 @@ Indian users track money across UPI, cards, cash and net banking but lack a calm
 | Ledger | Server-paged, sortable table; month/year/category filters; create, view, edit, delete; ownership/not-found feedback. |
 | Budgets | Overall + per-category monthly limits; status SAFE / WARNING (>80%) / EXCEEDED (>100%). |
 | Analytics | Totals, net cash flow, month-over-month change (amount and %), category breakdown, top merchants, income vs expenses trend, budget utilization. |
+| Notifications | View all or unread notifications, track unread count, and mark one or all as read. |
+| Monthly snapshots | Browse automatically generated monthly income, spending, savings rate, and top category/merchant summaries. |
 
 ## Out of scope / upcoming
 - **Stage 6 — AI Copilot**: no API in the spec yet. UI shows a disabled "AI Copilot — Soon" nav entry only. Do not mock it.

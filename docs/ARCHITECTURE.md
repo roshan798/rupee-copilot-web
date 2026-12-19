@@ -22,7 +22,7 @@ src/
                   MonthPicker, StatusBadge, StatCard, PageHeader, ErrorBoundary, ErrorState, EmptyState …
     layout/       AppLayout, Sidebar, Topbar, navigation
     charts/       CategoryDonut, MerchantsChart, IncomeExpenseChart, BudgetUtilizationChart, ChartCard
-  features/       auth, profile, admin, categories, transactions, recurring, budgets, dashboard (hooks/schemas/pages)
+  features/       auth, profile, admin, categories, transactions, recurring, budgets, dashboard, notifications, snapshots
   app/            providers, router, guards, theme
   pages/          NotFound, Forbidden, RouteError
 ```
@@ -53,6 +53,8 @@ src/
 - Spec marks every response field optional; DTOs here are non-optional where the backend always sends them, `| null` where meaningful (budget `categoryId` null = overall).
 - `percentageUsed` is treated as a percentage (e.g. `85.5`), not a ratio.
 - Dashboard trend calls `analytics/summary` once per month (6) — no dedicated trend endpoint exists.
+- Notification unread counts refresh every 60 seconds and on window focus; read actions optimistically update cached notification lists.
+- Snapshot list ordering is enforced by year/month in the frontend; opening a snapshot fetches its detail endpoint.
 - Income-by-category uses `expenses/summary/by-category?type=INCOME`; ledger period totals use `expenses/summary/total`.
 - Signup does not auto-login; user is sent to `/login`.
 - `/api/v1/test` (health) is not used by the UI.
