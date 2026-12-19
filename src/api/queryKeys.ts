@@ -35,6 +35,9 @@ export const qk = {
     list: ['snapshots', 'list'] as const,
     detail: (year: number, month: number) => ['snapshots', 'detail', year, month] as const,
   },
+  copilot: {
+    all: ['copilot'] as const,
+  },
   users: {
     all: ['users'] as const,
     list: (params: PageParams) => ['users', 'list', params] as const,

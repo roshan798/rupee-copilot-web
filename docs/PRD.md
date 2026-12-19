@@ -27,7 +27,7 @@ Indian users track money across UPI, cards, cash and net banking but lack a calm
 | Monthly snapshots | Browse automatically generated monthly income, spending, savings rate, and top category/merchant summaries. |
 
 ## Out of scope / upcoming
-- **Stage 6 — AI Copilot**: no API in the spec yet. The frontend may show an explicitly labeled, isolated mock-data prototype; it must not make Copilot API calls or imply that sample answers are live account data.
+- **Stage 6 — AI Copilot**: the protected frontend chat calls `POST /api/v1/copilot/ask` with cookie credentials. Answers use the authenticated tenant context and live backend finance tools.
 - Email verification / password reset (no endpoints).
 - Offline mode, CSV import/export, multi-currency conversion.
 

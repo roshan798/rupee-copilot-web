@@ -16,7 +16,7 @@
 - [x] Recurring Transactions: list, create, edit, pause/resume, delete, and protected `/recurring` navigation
 - [x] Notifications: unread count polling, all/unread dropdown, optimistic mark-read actions
 - [x] Monthly snapshots: protected `/snapshots` view, newest-first summaries, on-demand detail modal
-- [x] AI Copilot demo: protected `/ai-copilot` mock-only chat and simulated pipeline trace (no backend calls)
+- [x] AI Copilot: protected `/ai-copilot` chat wired to `POST /api/v1/copilot/ask`
 - [x] Responsive layout + light/dark theme
 - [x] `lint`, `typecheck`, `build` pass
 

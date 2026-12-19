@@ -1,69 +1,59 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Button } from '@/components/ui/button';
-import { getMockCopilotResponse, type PipelineLayer, type PipelineStep } from '@/data/mockCopilotData';
+import { ApiError } from '@/api/errors';
 import { ChatPanel, type ChatMessage } from './ChatPanel';
+import { useAskCopilot } from './hooks';
 import { TracePanel } from './TracePanel';
-
-interface CurrentRun {
-  response: ReturnType<typeof getMockCopilotResponse>;
-  userMessageId: string;
-}
-
-const STEP_INTERVAL_MS = 500;
 
 export function AiCopilotPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [currentRun, setCurrentRun] = useState<CurrentRun | null>(null);
-  const [completedStepCount, setCompletedStepCount] = useState(0);
-  const [isRunning, setIsRunning] = useState(false);
-  const [highlightedLayer, setHighlightedLayer] = useState<PipelineLayer | null>(null);
   const [resetVersion, setResetVersion] = useState(0);
+  const askCopilot = useAskCopilot();
 
-  const trace: PipelineStep[] = currentRun?.response.trace ?? [];
-
-  useEffect(() => {
-    if (!isRunning || !currentRun) return undefined;
-
-    const timer = window.setTimeout(() => {
-      const nextCount = completedStepCount + 1;
-      setCompletedStepCount(nextCount);
-      if (nextCount >= currentRun.response.trace.length) {
-        setIsRunning(false);
-        setMessages((currentMessages) =>
-          currentMessages.map((message) =>
-            message.id === currentRun.userMessageId
-              ? { ...message, content: currentRun.response.assistantMessage, sources: currentRun.response.sources }
-              : message,
-          ),
-        );
-      }
-    }, STEP_INTERVAL_MS);
-
-    return () => window.clearTimeout(timer);
-  }, [completedStepCount, currentRun, isRunning]);
-
-  const handleSubmit = (prompt: string) => {
-    const response = getMockCopilotResponse(prompt);
-    const userMessageId = `${Date.now()}-${Math.random()}`;
+  const handleSubmit = async (prompt: string) => {
+    const requestId = `${Date.now()}-${Math.random()}`;
+    const assistantId = `${requestId}-assistant`;
     setMessages((currentMessages) => [
       ...currentMessages,
-      { id: `${userMessageId}-user`, role: 'user', content: prompt },
-      { id: userMessageId, role: 'assistant' },
+      { id: `${requestId}-user`, role: 'user', content: prompt },
+      { id: assistantId, role: 'assistant' },
     ]);
-    setCurrentRun({ response, userMessageId });
-    setCompletedStepCount(0);
-    setHighlightedLayer(null);
-    setIsRunning(true);
+
+    try {
+      const response = await askCopilot.mutateAsync({ question: prompt });
+      setMessages((currentMessages) =>
+        currentMessages.map((message) =>
+          message.id === assistantId
+            ? { ...message, content: response.answer, kind: 'answer' }
+            : message,
+        ),
+      );
+    } catch (error: unknown) {
+      let errorMessage = 'I couldn’t complete that request. Please try again.';
+      if (error instanceof ApiError) {
+        if (error.status === 401) {
+          errorMessage = 'Your session has expired. Please sign in again.';
+        } else if (error.status !== undefined && error.status >= 500) {
+          errorMessage = 'The Copilot service is temporarily unavailable. Please try again shortly.';
+        } else if (error.message) {
+          errorMessage = error.message;
+        }
+      }
+      setMessages((currentMessages) =>
+        currentMessages.map((message) =>
+          message.id === assistantId
+            ? { ...message, content: errorMessage, kind: 'error' }
+            : message,
+        ),
+      );
+    }
   };
 
   const handleReset = () => {
     setMessages([]);
-    setCurrentRun(null);
-    setCompletedStepCount(0);
-    setHighlightedLayer(null);
-    setIsRunning(false);
+    askCopilot.reset();
     setResetVersion((version) => version + 1);
   };
 
@@ -71,9 +61,9 @@ export function AiCopilotPage() {
     <>
       <PageHeader
         title="AI Copilot"
-        description="Explore how a grounded finance answer could come together—from secure context to a clear next step."
+        description="Ask grounded questions about your finances using your authenticated account context."
         actions={
-          <Button type="button" variant="outline" size="sm" onClick={handleReset} disabled={messages.length === 0 && !isRunning}>
+          <Button type="button" variant="outline" size="sm" onClick={handleReset} disabled={messages.length === 0 && !askCopilot.isPending}>
             <RotateCcw className="h-4 w-4" aria-hidden />
             Reset chat
           </Button>
@@ -83,16 +73,14 @@ export function AiCopilotPage() {
       <div className="grid gap-4 xl:h-[min(78vh,900px)] xl:min-h-[650px] xl:grid-cols-[minmax(0,1.15fr)_minmax(23rem,0.85fr)]">
         <ChatPanel
           messages={messages}
-          isRunning={isRunning}
+          isRunning={askCopilot.isPending}
           resetVersion={resetVersion}
           onSubmit={handleSubmit}
-          onSourceSelect={setHighlightedLayer}
         />
         <TracePanel
-          trace={trace}
-          completedStepCount={completedStepCount}
-          isRunning={isRunning}
-          highlightedLayer={highlightedLayer}
+          isRunning={askCopilot.isPending}
+          hasResponse={askCopilot.isSuccess}
+          error={askCopilot.error}
         />
       </div>
     </>

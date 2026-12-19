@@ -3,13 +3,11 @@ import { Bot, RotateCcw, Send, Sparkles, UserRound } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { SUGGESTED_PROMPTS, type CopilotSource, type PipelineLayer } from '@/data/mockCopilotData';
-
 export interface ChatMessage {
   id: string;
   role: 'user' | 'assistant';
   content?: string;
-  sources?: CopilotSource[];
+  kind?: 'answer' | 'error';
 }
 
 interface ChatPanelProps {
@@ -17,8 +15,14 @@ interface ChatPanelProps {
   isRunning: boolean;
   resetVersion: number;
   onSubmit: (prompt: string) => void;
-  onSourceSelect: (layer: PipelineLayer) => void;
 }
+
+const SUGGESTED_PROMPTS = [
+  'How much did I spend this month?',
+  'What is my remaining budget this month?',
+  'Compare my spending by category.',
+  'What recurring payments do I have coming up?',
+] as const;
 
 function renderInlineMarkdown(text: string, keyPrefix: string): ReactNode[] {
   return text.split(/(\*\*[^*]+\*\*)/g).map((part, index) => {
@@ -48,7 +52,7 @@ function renderMessage(content: string): ReactNode {
   });
 }
 
-export function ChatPanel({ messages, isRunning, resetVersion, onSubmit, onSourceSelect }: ChatPanelProps) {
+export function ChatPanel({ messages, isRunning, resetVersion, onSubmit }: ChatPanelProps) {
   const [draft, setDraft] = useState('');
   const messageEndRef = useRef<HTMLDivElement>(null);
 
@@ -93,7 +97,7 @@ export function ChatPanel({ messages, isRunning, resetVersion, onSubmit, onSourc
         </div>
         <Badge variant="outline" className="gap-1.5 border-primary/20 bg-primary/[0.06] text-[10px] font-semibold text-primary">
           <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-          Demo Mode — Mock Data
+          Live Copilot
         </Badge>
       </header>
 
@@ -106,7 +110,7 @@ export function ChatPanel({ messages, isRunning, resetVersion, onSubmit, onSourc
               </span>
               <h3 className="text-xl font-bold">A clearer view of your money</h3>
               <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
-                Explore a few sample questions. Every answer and trace on this page is simulated.
+                Ask about your spending, budgets, categories, or recurring payments.
               </p>
             </div>
             <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
@@ -154,7 +158,7 @@ export function ChatPanel({ messages, isRunning, resetVersion, onSubmit, onSourc
                         <div className="space-y-3" aria-label="Preparing a grounded answer" aria-live="polite">
                           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
                             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
-                            Grounding an answer in the mock data…
+                            Waiting for the Copilot service…
                           </div>
                           <Skeleton className="h-3 w-11/12" />
                           <Skeleton className="h-3 w-4/5" />
@@ -162,20 +166,6 @@ export function ChatPanel({ messages, isRunning, resetVersion, onSubmit, onSourc
                         </div>
                       )}
                     </div>
-                    {message.sources && message.sources.length > 0 && (
-                      <div className="flex flex-wrap gap-2" aria-label="Answer sources">
-                        {message.sources.map((source) => (
-                          <button
-                            key={`${source.label}-${source.targetStepId}`}
-                            type="button"
-                            onClick={() => onSourceSelect(source.targetStepId)}
-                            className="rounded-full border border-border/80 bg-secondary/60 px-2.5 py-1 text-[10px] font-medium text-muted-foreground transition-colors hover:border-primary/30 hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                          >
-                            {source.label}
-                          </button>
-                        ))}
-                      </div>
-                    )}
                   </div>
                 </div>
               ),
@@ -213,7 +203,7 @@ export function ChatPanel({ messages, isRunning, resetVersion, onSubmit, onSourc
           </Button>
         </div>
         <div className="mt-2 flex items-center justify-between gap-3 px-1 text-[10px] text-muted-foreground">
-          <span>Mock answers only · No live financial data</span>
+          <span>Live account data · Sent securely</span>
           <span className="flex items-center gap-1">
             <RotateCcw className="h-3 w-3" aria-hidden />
             Enter to send · Shift + Enter for a new line

@@ -23,8 +23,7 @@ src/
     layout/       AppLayout, Sidebar, Topbar, navigation
     charts/       CategoryDonut, MerchantsChart, IncomeExpenseChart, BudgetUtilizationChart, ChartCard
   features/       auth, profile, admin, categories, transactions, recurring, budgets, dashboard, notifications, snapshots,
-                  aiCopilot (isolated mock-only visual prototype; no API calls)
-  data/           mockCopilotData.ts (local illustrative Copilot responses and simulated traces)
+                  aiCopilot (live Copilot chat via the backend endpoint)
   app/            providers, router, guards, theme
   pages/          NotFound, Forbidden, RouteError
 ```
@@ -60,4 +59,4 @@ src/
 - Income-by-category uses `expenses/summary/by-category?type=INCOME`; ledger period totals use `expenses/summary/total`.
 - Signup does not auto-login; user is sent to `/login`.
 - `/api/v1/test` (health) is not used by the UI.
-- The AI Copilot demo uses only local illustrative data; its simulated trace does not call backend endpoints.
+- The AI Copilot chat uses `POST /api/v1/copilot/ask`; it sends the question and credentials and renders the backend `answer`.

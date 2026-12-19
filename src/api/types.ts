@@ -249,6 +249,14 @@ export interface NotificationUnreadCount {
   unreadCount: number;
 }
 
+// ---- AI Copilot -----------------------------------------------------------
+export interface CopilotAskRequest {
+  question: string;
+}
+export interface CopilotAskResponse {
+  answer: string;
+}
+
 // ---- Monthly snapshots -----------------------------------------------------
 export interface MonthlySnapshot {
   id: number;
