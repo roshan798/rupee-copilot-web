@@ -1,6 +1,6 @@
 export const CHART_COLORS = [
-  '#4f5bd5', '#16a085', '#e08a1e', '#d6455d', '#2e86c1',
-  '#8e5bd5', '#7ca82f', '#c0638a', '#5d6d7e', '#d35400',
+  '#16846a', '#3b82a0', '#d49a43', '#c65d6d', '#5b79c7',
+  '#7d62b3', '#6d9d4f', '#c27654', '#637381', '#bd5e99',
 ] as const;
 
 export const AXIS_TICK = { fill: 'hsl(var(--muted-foreground))', fontSize: 12 } as const;
@@ -14,7 +14,7 @@ export const TOOLTIP_STYLE = {
 } as const;
 
 export const STATUS_COLOR = {
-  SAFE: '#16a085',
-  WARNING: '#e08a1e',
-  EXCEEDED: '#d6455d',
+  SAFE: 'hsl(var(--success))',
+  WARNING: 'hsl(var(--warning))',
+  EXCEEDED: 'hsl(var(--destructive))',
 } as const;
