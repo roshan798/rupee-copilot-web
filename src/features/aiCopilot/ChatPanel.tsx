@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Bot, LoaderCircle, RotateCcw, Send, Sparkles, Square, UserRound } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -35,32 +37,12 @@ const STARTER_QUESTIONS = [
   'I want to log an expense.',
 ] as const;
 
-function renderInlineMarkdown(text: string, keyPrefix: string): ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*)/g).map((part, index) => {
-    const key = `${keyPrefix}-${index}`;
-    return part.startsWith('**') && part.endsWith('**') ? (
-      <strong key={key} className="font-semibold text-foreground">
-        {part.slice(2, -2)}
-      </strong>
-    ) : (
-      <span key={key}>{part}</span>
-    );
-  });
-}
-
-function renderMessage(content: string): ReactNode {
-  return content.split('\n').map((line, index) => {
-    if (!line.trim()) return <div key={`space-${index}`} className="h-2" />;
-    if (line.startsWith('- ')) {
-      return (
-        <div key={`list-${index}`} className="flex gap-2 pl-1">
-          <span className="mt-0.5 text-primary" aria-hidden>•</span>
-          <span>{renderInlineMarkdown(line.slice(2), `list-${index}`)}</span>
-        </div>
-      );
-    }
-    return <p key={`paragraph-${index}`}>{renderInlineMarkdown(line, `paragraph-${index}`)}</p>;
-  });
+function MarkdownContent({ content }: { content: string }) {
+  return (
+    <div className="[&_a]:text-primary [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-primary/30 [&_blockquote]:pl-3 [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_code]:py-0.5 [&_h1]:mb-2 [&_h1]:mt-3 [&_h1]:text-lg [&_h1]:font-bold [&_h2]:mb-2 [&_h2]:mt-3 [&_h2]:text-base [&_h2]:font-semibold [&_h3]:mb-1 [&_h3]:mt-2 [&_h3]:font-semibold [&_li]:my-1 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-2 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 [&_pre]:my-3 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-muted [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_strong]:font-semibold [&_strong]:text-foreground [&_table]:my-3 [&_table]:w-full [&_td]:border [&_td]:border-border [&_td]:px-2 [&_td]:py-1 [&_th]:border [&_th]:border-border [&_th]:bg-muted [&_th]:px-2 [&_th]:py-1 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5">
+      <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
+    </div>
+  );
 }
 
 export function ChatPanel({
@@ -152,7 +134,7 @@ export function ChatPanel({
                   key={question}
                   type="button"
                   disabled={isRunning}
-                  onClick={() => submitPrompt(question)}
+                  onClick={() => setDraft(question)}
                   className="rounded-xl border border-border/80 bg-background/60 px-3.5 py-3 text-left text-sm text-foreground/85 transition-colors hover:border-primary/30 hover:bg-primary/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
                 >
                   {question}
@@ -166,7 +148,7 @@ export function ChatPanel({
               message.role === 'USER' ? (
                 <div key={message.id} className="flex justify-end gap-3">
                   <div className="max-w-[88%] rounded-2xl rounded-tr-md border border-primary/15 bg-primary/[0.09] px-4 py-3 text-sm leading-relaxed text-foreground sm:max-w-[80%]">
-                    {message.content}
+                    <MarkdownContent content={message.content ?? ''} />
                   </div>
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-secondary text-muted-foreground">
                     <UserRound className="h-4 w-4" aria-hidden />
@@ -193,7 +175,7 @@ export function ChatPanel({
                         </Badge>
                       ) : null}
                       {message.content ? (
-                        renderMessage(message.content)
+                        <MarkdownContent content={message.content} />
                       ) : (
                         isRunning ? (
                           <div className="space-y-3" aria-label="Waiting for Copilot response" aria-live="polite">
@@ -233,10 +215,10 @@ export function ChatPanel({
       </div>
 
       <form onSubmit={handleSubmit} className="border-t border-border/70 bg-background/40 p-3.5 sm:p-4">
-        <label htmlFor="copilot-prompt" className="sr-only">
-          Ask your finance copilot
-        </label>
         <div className="flex items-end gap-2 rounded-2xl border border-input bg-card p-2 shadow-sm transition-colors focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/10">
+          <label htmlFor="copilot-prompt" className="sr-only">
+            Ask your finance copilot
+          </label>
           <textarea
             id="copilot-prompt"
             value={draft}

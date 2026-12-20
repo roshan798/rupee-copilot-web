@@ -5,6 +5,7 @@
 |---|---|---|
 | Build | Vite 5 + React 18 + TS strict | Dev proxy `/api` → backend (same-origin cookies). |
 | UI | Tailwind 3 + Radix primitives (shadcn-style files in `components/ui`) | One component system, theme tokens in `index.css`. |
+| Markdown | react-markdown + remark-gfm | Safely render Copilot chat messages with GitHub-Flavored Markdown. |
 | Server state | TanStack Query v5 | Keys in `api/queryKeys.ts`; mutations invalidate families. |
 | Routing | React Router v6 (data router) | Guards: `ProtectedRoute`, `PublicOnlyRoute`, `AdminRoute`. Pages lazy-loaded. |
 | Forms | react-hook-form + zod | Schemas mirror OpenAPI constraints. |
@@ -62,6 +63,7 @@ src/
 - AI Copilot conversation and action helpers live in `api/endpoints/copilot.ts` and use the shared credentialed Axios client. The streaming ask helper uses credentialed `fetch` through the shared CSRF/session-refresh path so it can read the SSE response body.
 - `GET /api/v1/copilot/conversations` populates the responsive chat-history sidebar; `DELETE /api/v1/copilot/conversations/{conversationId}` uses the shared destructive confirmation dialog and resets the active chat when needed.
 - `POST /api/v1/copilot/ask/stream` sends `{ conversationId, question }` with `Accept: text/event-stream`. A buffered `ReadableStream` parser dispatches `meta`, `token`, `status`, `action`, `done`, and `error` events; the frontend starts with a `null` ID and stores only the ID returned by the backend.
+- Copilot messages render Markdown with `react-markdown` and `remark-gfm`.
 - `GET /api/v1/copilot/conversations/{conversationId}/messages` restores the saved conversation. The active ID is persisted in local storage to support reload recovery.
 - Assistant replies stream incrementally, render the returned intent(s) and optional `pendingAction`, and can be stopped with an `AbortController`. The `PendingActionCard` calls the confirm/cancel endpoints; a confirmed transaction invalidates expense, budget, and analytics query families.
 - Copilot errors use the shared `ApiError` handling; Spring Problem Details `detail` is surfaced for applicable non-5xx errors, while 5xx responses remain generic.
