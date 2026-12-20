@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { MessageSquarePlus } from 'lucide-react';
+import { History, MessageSquarePlus } from 'lucide-react';
+import { Drawer } from '@/components/shared/Drawer';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Button } from '@/components/ui/button';
 import { ApiError, getErrorMessage } from '@/api/errors';
 import type { CopilotAskResponse, CopilotMessage } from '@/api/types';
 import { createLogger } from '@/lib/logger';
 import { ChatPanel, type ChatMessage } from './ChatPanel';
-import { useAskCopilot, useCopilotMessages } from './hooks';
-import { TracePanel } from './TracePanel';
+import { ConversationSidebar } from './ConversationSidebar';
+import { useAskCopilot, useCopilotConversations, useCopilotMessages } from './hooks';
 
 const ACTIVE_CONVERSATION_KEY = 'rupeecopilot.activeConversationId';
 const log = createLogger('copilot');
@@ -52,7 +53,9 @@ export function AiCopilotPage() {
   const [resetVersion, setResetVersion] = useState(0);
   const [conversationId, setConversationId] = useState<string | null>(getSavedConversationId);
   const [shouldLoadHistory, setShouldLoadHistory] = useState(true);
+  const [mobileHistoryOpen, setMobileHistoryOpen] = useState(false);
   const askCopilot = useAskCopilot();
+  const conversationsQuery = useCopilotConversations();
   const historyQuery = useCopilotMessages(shouldLoadHistory ? conversationId : null);
 
   useEffect(() => {
@@ -112,20 +115,65 @@ export function AiCopilotPage() {
     setResetVersion((version) => version + 1);
   };
 
+  const handleSelectConversation = (selectedId: string) => {
+    setMessages([]);
+    setConversationId(selectedId);
+    setShouldLoadHistory(true);
+    saveConversationId(selectedId);
+    askCopilot.reset();
+    setMobileHistoryOpen(false);
+  };
+
+  const handleDeletedConversation = (deletedId: string) => {
+    if (conversationId !== deletedId) return;
+    setMessages([]);
+    setConversationId(null);
+    setShouldLoadHistory(false);
+    clearSavedConversationId();
+    askCopilot.reset();
+  };
+
+  const sidebar = (
+    <ConversationSidebar
+      conversations={conversationsQuery.data ?? []}
+      activeConversationId={conversationId}
+      isLoading={conversationsQuery.isPending}
+      error={conversationsQuery.isError ? getErrorMessage(conversationsQuery.error) : null}
+      isDisabled={askCopilot.isPending}
+      onSelect={handleSelectConversation}
+      onNewChat={handleReset}
+      onDeleted={handleDeletedConversation}
+    />
+  );
+
   return (
     <>
       <PageHeader
         title="AI Copilot"
         description="Chat with your finance copilot. Review and confirm proposed transactions before they are saved."
         actions={
-          <Button type="button" variant="outline" size="sm" onClick={handleReset} disabled={askCopilot.isPending}>
-            <MessageSquarePlus className="h-4 w-4" aria-hidden />
-            New Chat
-          </Button>
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="xl:hidden"
+              onClick={() => setMobileHistoryOpen(true)}
+              aria-label="Open conversation history"
+            >
+              <History className="h-4 w-4" aria-hidden />
+              History
+            </Button>
+            <Button type="button" variant="outline" size="sm" onClick={handleReset} disabled={askCopilot.isPending}>
+              <MessageSquarePlus className="h-4 w-4" aria-hidden />
+              New Chat
+            </Button>
+          </>
         }
       />
 
-      <div className="grid gap-4 xl:h-[min(78vh,900px)] xl:min-h-[650px] xl:grid-cols-[minmax(0,1.15fr)_minmax(23rem,0.85fr)]">
+      <div className="grid gap-4 xl:h-[min(78vh,900px)] xl:min-h-[650px] xl:grid-cols-[minmax(15rem,0.34fr)_minmax(0,1fr)]">
+        <div className="hidden xl:block">{sidebar}</div>
         <ChatPanel
           messages={messages}
           isRunning={askCopilot.isPending}
@@ -134,13 +182,16 @@ export function AiCopilotPage() {
           resetVersion={resetVersion}
           onSubmit={handleSubmit}
         />
-        <TracePanel
-          conversationId={conversationId}
-          messageCount={messages.length}
-          isLoading={historyQuery.isPending && shouldLoadHistory}
-          isRunning={askCopilot.isPending}
-        />
       </div>
+      <Drawer
+        open={mobileHistoryOpen}
+        onOpenChange={setMobileHistoryOpen}
+        side="left"
+        title="Conversation history"
+        description="Open a previous chat, delete one, or start a new conversation."
+      >
+        {sidebar}
+      </Drawer>
     </>
   );
 }

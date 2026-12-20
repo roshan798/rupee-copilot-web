@@ -60,6 +60,7 @@ src/
 - Signup does not auto-login; user is sent to `/login`.
 - `/api/v1/test` (health) is not used by the UI.
 - AI Copilot API helpers live in `api/endpoints/copilot.ts`; all use the shared credentialed Axios client and response-envelope handling.
+- `GET /api/v1/copilot/conversations` populates the responsive chat-history sidebar; `DELETE /api/v1/copilot/conversations/{conversationId}` uses the shared destructive confirmation dialog and resets the active chat when needed.
 - `POST /api/v1/copilot/ask` sends `{ conversationId, question }`. The frontend starts with a `null` ID and stores only the conversation ID returned by the backend.
 - `GET /api/v1/copilot/conversations/{conversationId}/messages` restores the saved conversation. The active ID is persisted in local storage to support reload recovery.
 - Assistant replies render the returned intent and optional `pendingAction`. The `PendingActionCard` calls the confirm/cancel endpoints; a confirmed transaction invalidates expense, budget, and analytics query families.

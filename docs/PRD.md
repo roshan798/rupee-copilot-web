@@ -28,6 +28,7 @@ Indian users track money across UPI, cards, cash and net banking but lack a calm
 | AI Copilot | Multi-agent, memory-aware finance chat; restore conversation history; prepare transaction drafts and require explicit user confirmation before saving. |
 
 ## AI Copilot API flow
+- The protected frontend lists past chats with `GET /api/v1/copilot/conversations`, ordered by most recently updated, and deletes selected chats with `DELETE /api/v1/copilot/conversations/{conversationId}`.
 - The protected frontend calls `POST /api/v1/copilot/ask` with `{ conversationId, question }` and cookie credentials. The backend creates a conversation when `conversationId` is `null`, and returns its ID, routed intent, answer, and optional pending transaction draft.
 - A saved conversation is restored with `GET /api/v1/copilot/conversations/{conversationId}/messages`. The ID is backend-generated; the frontend may persist it locally for reload recovery.
 - A pending transaction is displayed for review and is not saved until the user calls `POST /api/v1/copilot/actions/{actionId}/confirm`. Users can discard it with `POST /api/v1/copilot/actions/{actionId}/cancel`.

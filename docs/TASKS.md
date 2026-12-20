@@ -17,6 +17,7 @@
 - [x] Notifications: unread count polling, all/unread dropdown, optimistic mark-read actions
 - [x] Monthly snapshots: protected `/snapshots` view, newest-first summaries, on-demand detail modal
 - [x] AI Copilot: protected `/ai-copilot` multi-agent chat, backend-generated conversation IDs, and persisted history restore
+- [x] AI Copilot conversation sidebar: list, select, and confirm deletion of saved conversations; responsive mobile drawer
 - [x] Human-in-the-loop transaction drafts: review, confirm, or cancel; refresh ledger-related queries after confirmation
 - [x] Responsive layout + light/dark theme
 - [x] `lint`, `typecheck`, `build` pass

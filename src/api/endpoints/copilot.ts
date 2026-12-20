@@ -1,7 +1,25 @@
 import { requestData } from '../client';
-import type { CopilotActionResponse, CopilotAskRequest, CopilotAskResponse, CopilotMessage } from '../types';
+import type {
+  CopilotActionResponse,
+  CopilotAskRequest,
+  CopilotAskResponse,
+  CopilotConversation,
+  CopilotMessage,
+} from '../types';
 
 export const copilotApi = {
+  conversations: () =>
+    requestData<CopilotConversation[]>({
+      url: '/api/v1/copilot/conversations',
+      method: 'GET',
+      withCredentials: true,
+    }),
+  deleteConversation: (conversationId: string) =>
+    requestData<null>({
+      url: `/api/v1/copilot/conversations/${encodeURIComponent(conversationId)}`,
+      method: 'DELETE',
+      withCredentials: true,
+    }),
   ask: (body: CopilotAskRequest) =>
     requestData<CopilotAskResponse>({
       url: '/api/v1/copilot/ask',

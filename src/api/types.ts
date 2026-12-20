@@ -284,6 +284,13 @@ export interface CopilotMessage {
   createdAt: DateTime;
 }
 
+export interface CopilotConversation {
+  id: string;
+  title: string;
+  createdAt: DateTime;
+  updatedAt: DateTime;
+}
+
 export interface CopilotActionResponse {
   actionId: string;
   status: 'CONFIRMED' | 'CANCELLED';
