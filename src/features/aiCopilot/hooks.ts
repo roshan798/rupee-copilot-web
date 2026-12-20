@@ -1,15 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { copilotApi } from '@/api/endpoints/copilot';
 import { qk } from '@/api/queryKeys';
-import type { CopilotAskRequest } from '@/api/types';
-
-export function useAskCopilot() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (body: CopilotAskRequest) => copilotApi.ask(body),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: qk.copilot.conversations }),
-  });
-}
 
 export function useCopilotConversations() {
   return useQuery({

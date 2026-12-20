@@ -16,7 +16,7 @@
 - [x] Recurring Transactions: list, create, edit, pause/resume, delete, and protected `/recurring` navigation
 - [x] Notifications: unread count polling, all/unread dropdown, optimistic mark-read actions
 - [x] Monthly snapshots: protected `/snapshots` view, newest-first summaries, on-demand detail modal
-- [x] AI Copilot: protected `/ai-copilot` multi-agent chat, backend-generated conversation IDs, and persisted history restore
+- [x] AI Copilot: protected `/ai-copilot` SSE-streamed multi-agent chat, backend-generated conversation IDs, and persisted history restore
 - [x] AI Copilot conversation sidebar: list, select, and confirm deletion of saved conversations; responsive mobile drawer
 - [x] Human-in-the-loop transaction drafts: review, confirm, or cancel; refresh ledger-related queries after confirmation
 - [x] Responsive layout + light/dark theme
@@ -29,7 +29,7 @@
 - [ ] Confirm what the backend does to the session after password change / deactivation and adapt UX
 
 ## Stage 6 — AI Copilot
-- [x] Multi-agent chat via `POST /api/v1/copilot/ask`, with backend-generated conversation IDs and memory history.
+- [x] Multi-agent chat via `POST /api/v1/copilot/ask/stream`, with buffered SSE parsing, token/status streaming, backend-generated conversation IDs, and memory history.
 - [x] Conversation restore via `GET /api/v1/copilot/conversations/{conversationId}/messages`.
 - [x] HITL transaction draft review and confirm/cancel actions with conflict/expiry handling.
 - [ ] Verify end-to-end against the running backend, including conversation restore, action expiry/conflict, and post-confirm query refresh.

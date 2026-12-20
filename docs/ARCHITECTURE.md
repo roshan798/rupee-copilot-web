@@ -59,9 +59,9 @@ src/
 - Income-by-category uses `expenses/summary/by-category?type=INCOME`; ledger period totals use `expenses/summary/total`.
 - Signup does not auto-login; user is sent to `/login`.
 - `/api/v1/test` (health) is not used by the UI.
-- AI Copilot API helpers live in `api/endpoints/copilot.ts`; all use the shared credentialed Axios client and response-envelope handling.
+- AI Copilot conversation and action helpers live in `api/endpoints/copilot.ts` and use the shared credentialed Axios client. The streaming ask helper uses credentialed `fetch` through the shared CSRF/session-refresh path so it can read the SSE response body.
 - `GET /api/v1/copilot/conversations` populates the responsive chat-history sidebar; `DELETE /api/v1/copilot/conversations/{conversationId}` uses the shared destructive confirmation dialog and resets the active chat when needed.
-- `POST /api/v1/copilot/ask` sends `{ conversationId, question }`. The frontend starts with a `null` ID and stores only the conversation ID returned by the backend.
+- `POST /api/v1/copilot/ask/stream` sends `{ conversationId, question }` with `Accept: text/event-stream`. A buffered `ReadableStream` parser dispatches `meta`, `token`, `status`, `action`, `done`, and `error` events; the frontend starts with a `null` ID and stores only the ID returned by the backend.
 - `GET /api/v1/copilot/conversations/{conversationId}/messages` restores the saved conversation. The active ID is persisted in local storage to support reload recovery.
-- Assistant replies render the returned intent and optional `pendingAction`. The `PendingActionCard` calls the confirm/cancel endpoints; a confirmed transaction invalidates expense, budget, and analytics query families.
+- Assistant replies stream incrementally, render the returned intent(s) and optional `pendingAction`, and can be stopped with an `AbortController`. The `PendingActionCard` calls the confirm/cancel endpoints; a confirmed transaction invalidates expense, budget, and analytics query families.
 - Copilot errors use the shared `ApiError` handling; Spring Problem Details `detail` is surfaced for applicable non-5xx errors, while 5xx responses remain generic.

@@ -3,12 +3,13 @@ import { History, MessageSquarePlus } from 'lucide-react';
 import { Drawer } from '@/components/shared/Drawer';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Button } from '@/components/ui/button';
-import { ApiError, getErrorMessage } from '@/api/errors';
-import type { CopilotAskResponse, CopilotMessage } from '@/api/types';
+import { getErrorMessage } from '@/api/errors';
+import { copilotApi, type CopilotStreamEvent } from '@/api/endpoints/copilot';
+import type { CopilotIntent, CopilotMessage } from '@/api/types';
 import { createLogger } from '@/lib/logger';
 import { ChatPanel, type ChatMessage } from './ChatPanel';
 import { ConversationSidebar } from './ConversationSidebar';
-import { useAskCopilot, useCopilotConversations, useCopilotMessages } from './hooks';
+import { useCopilotConversations, useCopilotMessages } from './hooks';
 
 const ACTIVE_CONVERSATION_KEY = 'rupeecopilot.activeConversationId';
 const log = createLogger('copilot');
@@ -47,14 +48,20 @@ function mapHistoryMessage(message: CopilotMessage): ChatMessage {
   };
 }
 
+function isCopilotIntent(value: string): value is CopilotIntent {
+  return value === 'GENERAL' || value === 'ANALYTICS' || value === 'ACTION';
+}
+
 export function AiCopilotPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const localMessageSequence = useRef(0);
+  const activeAssistantId = useRef<string | null>(null);
+  const streamController = useRef<AbortController | null>(null);
   const [resetVersion, setResetVersion] = useState(0);
   const [conversationId, setConversationId] = useState<string | null>(getSavedConversationId);
   const [shouldLoadHistory, setShouldLoadHistory] = useState(true);
   const [mobileHistoryOpen, setMobileHistoryOpen] = useState(false);
-  const askCopilot = useAskCopilot();
+  const [isStreaming, setIsStreaming] = useState(false);
   const conversationsQuery = useCopilotConversations();
   const historyQuery = useCopilotMessages(shouldLoadHistory ? conversationId : null);
 
@@ -64,73 +71,164 @@ export function AiCopilotPage() {
     }
   }, [historyQuery.data]);
 
+  useEffect(
+    () => () => {
+      streamController.current?.abort();
+    },
+    [],
+  );
+
+  const updateAssistantMessage = (assistantId: string, update: (message: ChatMessage) => ChatMessage) => {
+    setMessages((currentMessages) =>
+      currentMessages.map((message) => (message.id === assistantId ? update(message) : message)),
+    );
+  };
+
+  const stopStreaming = (markStopped: boolean) => {
+    const controller = streamController.current;
+    if (!controller) return;
+    controller.abort();
+    streamController.current = null;
+    setIsStreaming(false);
+    if (markStopped && activeAssistantId.current) {
+      updateAssistantMessage(activeAssistantId.current, (message) => ({
+        ...message,
+        status: undefined,
+        stopped: true,
+      }));
+    }
+    activeAssistantId.current = null;
+  };
+
+  const handleStreamEvent = (
+    event: CopilotStreamEvent,
+    assistantId: string,
+    requestConversationId: string | null,
+    signal: AbortSignal,
+  ) => {
+    if (signal.aborted) return;
+
+    switch (event.event) {
+      case 'meta':
+        updateAssistantMessage(assistantId, (message) => ({
+          ...message,
+          intent: event.data.intent,
+          intents: event.data.intents,
+        }));
+        if (requestConversationId === null) {
+          setConversationId(event.data.conversationId);
+          setShouldLoadHistory(false);
+          saveConversationId(event.data.conversationId);
+          void conversationsQuery.refetch();
+        }
+        break;
+      case 'token':
+        updateAssistantMessage(assistantId, (message) => ({
+          ...message,
+          content: `${message.content ?? ''}${event.data.text}`,
+          status: undefined,
+        }));
+        break;
+      case 'status':
+        updateAssistantMessage(assistantId, (message) => ({ ...message, status: event.data }));
+        break;
+      case 'action':
+        updateAssistantMessage(assistantId, (message) => ({
+          ...message,
+          content: event.data.answer
+            ? message.content
+              ? `${message.content}\n\n${event.data.answer}`
+              : event.data.answer
+            : message.content ?? '',
+          intent: event.data.intent,
+          pendingAction: event.data.pendingAction,
+          status: undefined,
+        }));
+        break;
+      case 'done':
+        updateAssistantMessage(assistantId, (message) => ({
+          ...message,
+          intent: isCopilotIntent(event.data.intent) ? event.data.intent : message.intent,
+          intents: event.data.intents,
+          status: undefined,
+        }));
+        void conversationsQuery.refetch();
+        break;
+      case 'error':
+        updateAssistantMessage(assistantId, (message) => ({
+          ...message,
+          streamError: event.data.message,
+          status: undefined,
+        }));
+        break;
+    }
+  };
+
   const handleSubmit = async (prompt: string) => {
+    if (streamController.current) return;
     const requestId = `local-${Date.now()}-${++localMessageSequence.current}`;
     const assistantId = `${requestId}-assistant`;
+    const controller = new AbortController();
+    streamController.current = controller;
+    activeAssistantId.current = assistantId;
+    setIsStreaming(true);
     setMessages((currentMessages) => [
       ...currentMessages,
       { id: `${requestId}-user`, role: 'USER', content: prompt },
-      { id: assistantId, role: 'ASSISTANT' },
+      { id: assistantId, role: 'ASSISTANT', content: '' },
     ]);
 
     try {
-      const response: CopilotAskResponse = await askCopilot.mutateAsync({ conversationId, question: prompt });
-      setConversationId(response.conversationId);
-      setShouldLoadHistory(false);
-      saveConversationId(response.conversationId);
-      setMessages((currentMessages) =>
-        currentMessages.map((message) =>
-          message.id === assistantId
-            ? {
-                ...message,
-                content: response.answer,
-                intent: response.intent,
-                pendingAction: response.pendingAction,
-                kind: 'answer',
-              }
-            : message,
-        ),
+      await copilotApi.streamAsk(
+        { conversationId, question: prompt },
+        {
+          signal: controller.signal,
+          onEvent: (event) => handleStreamEvent(event, assistantId, conversationId, controller.signal),
+        },
       );
     } catch (error: unknown) {
-      const errorMessage =
-        error instanceof ApiError && error.status === 401
-          ? 'Your session has expired. Please sign in again.'
-          : getErrorMessage(error);
-      setMessages((currentMessages) =>
-        currentMessages.map((message) =>
-          message.id === assistantId
-            ? { ...message, content: errorMessage, kind: 'error' }
-            : message,
-        ),
-      );
+      if (!controller.signal.aborted) {
+        updateAssistantMessage(assistantId, (message) => ({
+          ...message,
+          streamError: getErrorMessage(error),
+          status: undefined,
+        }));
+      }
+    } finally {
+      if (streamController.current === controller) {
+        streamController.current = null;
+        activeAssistantId.current = null;
+        setIsStreaming(false);
+        updateAssistantMessage(assistantId, (message) => ({ ...message, status: undefined }));
+      }
     }
   };
 
   const handleReset = () => {
+    stopStreaming(false);
     setMessages([]);
     setConversationId(null);
     setShouldLoadHistory(false);
     clearSavedConversationId();
-    askCopilot.reset();
     setResetVersion((version) => version + 1);
   };
 
   const handleSelectConversation = (selectedId: string) => {
+    stopStreaming(false);
     setMessages([]);
     setConversationId(selectedId);
     setShouldLoadHistory(true);
     saveConversationId(selectedId);
-    askCopilot.reset();
     setMobileHistoryOpen(false);
   };
 
   const handleDeletedConversation = (deletedId: string) => {
     if (conversationId !== deletedId) return;
+    stopStreaming(false);
     setMessages([]);
     setConversationId(null);
     setShouldLoadHistory(false);
     clearSavedConversationId();
-    askCopilot.reset();
   };
 
   const sidebar = (
@@ -139,7 +237,6 @@ export function AiCopilotPage() {
       activeConversationId={conversationId}
       isLoading={conversationsQuery.isPending}
       error={conversationsQuery.isError ? getErrorMessage(conversationsQuery.error) : null}
-      isDisabled={askCopilot.isPending}
       onSelect={handleSelectConversation}
       onNewChat={handleReset}
       onDeleted={handleDeletedConversation}
@@ -164,7 +261,7 @@ export function AiCopilotPage() {
               <History className="h-4 w-4" aria-hidden />
               History
             </Button>
-            <Button type="button" variant="outline" size="sm" onClick={handleReset} disabled={askCopilot.isPending}>
+            <Button type="button" variant="outline" size="sm" onClick={handleReset}>
               <MessageSquarePlus className="h-4 w-4" aria-hidden />
               New Chat
             </Button>
@@ -176,11 +273,12 @@ export function AiCopilotPage() {
         <div className="hidden xl:block">{sidebar}</div>
         <ChatPanel
           messages={messages}
-          isRunning={askCopilot.isPending}
+          isRunning={isStreaming}
           isLoadingHistory={historyQuery.isPending && shouldLoadHistory && conversationId !== null}
           historyError={historyQuery.isError ? getErrorMessage(historyQuery.error) : null}
           resetVersion={resetVersion}
           onSubmit={handleSubmit}
+          onStop={() => stopStreaming(true)}
         />
       </div>
       <Drawer

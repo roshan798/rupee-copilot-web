@@ -39,6 +39,67 @@ function readCookie(name: string): string | undefined {
   return match ? decodeURIComponent(match.slice(name.length + 1)) : undefined;
 }
 
+async function fetchWithCsrf(input: RequestInfo | URL, init: RequestInit): Promise<Response> {
+  try {
+    await ensureCsrf();
+  } catch {
+    // Continue so the backend can return its normal authentication/CSRF response.
+  }
+
+  const headers = new Headers(init.headers);
+  const token = readCookie(CSRF_COOKIE);
+  if (token) headers.set(CSRF_HEADER, token);
+
+  try {
+    return await fetch(input, { ...init, headers, credentials: 'include' });
+  } catch (error: unknown) {
+    if (init.signal?.aborted || (error instanceof Error && error.name === 'AbortError')) throw error;
+    throw new ApiError({
+      status: 0,
+      isNetwork: true,
+      message: 'Cannot reach the server. Check your connection and try again.',
+    });
+  }
+}
+
+/** Credentialed fetch for streaming responses, with the shared CSRF and session-refresh behavior. */
+export async function fetchWithAuth(input: RequestInfo | URL, init: RequestInit): Promise<Response> {
+  const method = (init.method ?? 'GET').toLowerCase();
+  let response = await fetchWithCsrf(input, init);
+
+  if (response.status === 401) {
+    try {
+      await refreshSession();
+    } catch (error: unknown) {
+      if (error instanceof ApiError && error.status !== 401) throw error;
+      log.warn('session could not be refreshed');
+      emitAuthExpired();
+      throw new ApiError({ status: 401, message: 'Your session has expired. Please sign in again.' });
+    }
+
+    response = await fetchWithCsrf(input, init);
+    if (response.status === 401) {
+      emitAuthExpired();
+      throw new ApiError({ status: 401, message: 'Your session has expired. Please sign in again.' });
+    }
+  }
+
+  if (response.status === 403 && !SAFE_METHODS.has(method)) {
+    const previousToken = readCookie(CSRF_COOKIE);
+    try {
+      await ensureCsrf(true);
+    } catch {
+      // Preserve the original forbidden response if CSRF cannot be refreshed.
+    }
+    const nextToken = readCookie(CSRF_COOKIE);
+    if (nextToken && nextToken !== previousToken) {
+      response = await fetchWithCsrf(input, init);
+    }
+  }
+
+  return response;
+}
+
 // ---- CSRF bootstrap (single-flight) ---------------------------------------
 let csrfInFlight: Promise<void> | null = null;
 

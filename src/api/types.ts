@@ -277,6 +277,30 @@ export interface CopilotAskResponse {
   pendingAction: PendingActionDto | null;
 }
 
+export interface CopilotStreamMeta {
+  conversationId: string;
+  intent: CopilotIntent;
+  intents: string[];
+}
+
+export interface CopilotStreamStatus {
+  step: CopilotIntent;
+  label: string;
+}
+
+export interface CopilotStreamAction {
+  conversationId: string;
+  intent: 'ACTION';
+  answer: string;
+  pendingAction: PendingActionDto | null;
+}
+
+export interface CopilotStreamDone {
+  conversationId: string;
+  intent: string;
+  intents: string[];
+}
+
 export interface CopilotMessage {
   id: number;
   role: CopilotMessageRole;

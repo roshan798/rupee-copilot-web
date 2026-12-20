@@ -12,7 +12,6 @@ interface ConversationSidebarProps {
   activeConversationId: string | null;
   isLoading: boolean;
   error: string | null;
-  isDisabled: boolean;
   onSelect: (conversationId: string) => void;
   onNewChat: () => void;
   onDeleted: (conversationId: string) => void;
@@ -23,7 +22,6 @@ export function ConversationSidebar({
   activeConversationId,
   isLoading,
   error,
-  isDisabled,
   onSelect,
   onNewChat,
   onDeleted,
@@ -56,7 +54,6 @@ export function ConversationSidebar({
             size="icon"
             className="h-8 w-8 shrink-0"
             onClick={onNewChat}
-            disabled={isDisabled}
             aria-label="Start a new chat"
             title="New chat"
           >
@@ -82,7 +79,6 @@ export function ConversationSidebar({
                 <button
                   type="button"
                   onClick={() => onSelect(conversation.id)}
-                  disabled={isDisabled}
                   aria-current={activeConversationId === conversation.id ? 'page' : undefined}
                   className={cn(
                     'min-w-0 flex-1 rounded-xl px-3 py-2.5 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
@@ -102,7 +98,6 @@ export function ConversationSidebar({
                   size="icon"
                   className="h-8 w-8 shrink-0 text-muted-foreground opacity-100 hover:text-destructive sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
                   onClick={() => setConversationToDelete(conversation)}
-                  disabled={isDisabled}
                   aria-label={`Delete conversation ${conversation.title}`}
                   title="Delete conversation"
                 >

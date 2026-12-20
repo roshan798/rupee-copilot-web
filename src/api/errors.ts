@@ -52,6 +52,41 @@ function defaultMessage(status: number): string {
   return 'The request could not be completed.';
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+export async function apiErrorFromResponse(response: Response): Promise<ApiError> {
+  let payload: unknown;
+  try {
+    payload = await response.clone().json();
+  } catch {
+    payload = undefined;
+  }
+
+  const body = isRecord(payload) ? payload : undefined;
+  const errorDetails = body && isRecord(body.error) ? body.error : undefined;
+  const fieldErrors =
+    errorDetails && isRecord(errorDetails.fieldErrors)
+      ? Object.fromEntries(
+          Object.entries(errorDetails.fieldErrors).filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
+        )
+      : undefined;
+  const message =
+    response.status >= 500
+      ? defaultMessage(response.status)
+      : (typeof body?.message === 'string' && body.message) ||
+        (typeof body?.detail === 'string' && body.detail) ||
+        defaultMessage(response.status);
+
+  return new ApiError({
+    status: response.status,
+    message,
+    code: typeof errorDetails?.code === 'string' ? errorDetails.code : undefined,
+    fieldErrors,
+  });
+}
+
 /** Normalises anything thrown by axios / the envelope into an ApiError. */
 export function toApiError(error: unknown): ApiError {
   if (error instanceof ApiError) return error;

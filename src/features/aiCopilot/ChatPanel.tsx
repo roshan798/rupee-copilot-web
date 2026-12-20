@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
-import { Bot, RotateCcw, Send, Sparkles, UserRound } from 'lucide-react';
+import { Bot, LoaderCircle, RotateCcw, Send, Sparkles, Square, UserRound } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import type { CopilotIntent, CopilotMessageRole, PendingActionDto } from '@/api/types';
+import type { CopilotIntent, CopilotMessageRole, CopilotStreamStatus, PendingActionDto } from '@/api/types';
 import { PendingActionCard } from './PendingActionCard';
 
 export interface ChatMessage {
@@ -11,8 +11,11 @@ export interface ChatMessage {
   role: CopilotMessageRole;
   content?: string;
   intent?: CopilotIntent;
+  intents?: string[];
   pendingAction?: PendingActionDto | null;
-  kind?: 'answer' | 'error';
+  status?: CopilotStreamStatus;
+  streamError?: string;
+  stopped?: boolean;
 }
 
 interface ChatPanelProps {
@@ -22,6 +25,7 @@ interface ChatPanelProps {
   historyError: string | null;
   resetVersion: number;
   onSubmit: (prompt: string) => void;
+  onStop: () => void;
 }
 
 const STARTER_QUESTIONS = [
@@ -66,6 +70,7 @@ export function ChatPanel({
   historyError,
   resetVersion,
   onSubmit,
+  onStop,
 }: ChatPanelProps) {
   const [draft, setDraft] = useState('');
   const messageEndRef = useRef<HTMLDivElement>(null);
@@ -173,28 +178,47 @@ export function ChatPanel({
                     <Bot className="h-4 w-4" aria-hidden />
                   </span>
                   <div className="min-w-0 max-w-[92%] space-y-3 sm:max-w-[88%]">
-                    <div className={`space-y-2 rounded-2xl rounded-tl-md border px-4 py-3.5 text-sm leading-relaxed ${
-                      message.kind === 'error'
-                        ? 'border-destructive/20 bg-destructive/[0.04] text-destructive'
-                        : 'border-border/70 bg-background/70 text-foreground/85'
-                    }`}>
-                      {message.intent && (
+                    <div className="whitespace-pre-wrap space-y-2 rounded-2xl rounded-tl-md border border-border/70 bg-background/70 px-4 py-3.5 text-sm leading-relaxed text-foreground/85">
+                      {message.intents && message.intents.length > 1 ? (
+                        <div className="mb-1 flex flex-wrap gap-1.5">
+                          {message.intents.map((intent, index) => (
+                            <Badge key={`${intent}-${index}`} variant="outline" className="text-[9px] uppercase tracking-wide">
+                              {intent}
+                            </Badge>
+                          ))}
+                        </div>
+                      ) : message.intent ? (
                         <Badge variant="outline" className="mb-1 text-[9px] uppercase tracking-wide">
                           {message.intent}
                         </Badge>
-                      )}
+                      ) : null}
                       {message.content ? (
                         renderMessage(message.content)
                       ) : (
-                        <div className="space-y-3" aria-label="Preparing a grounded answer" aria-live="polite">
-                          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
-                            Waiting for the Copilot service…
+                        isRunning ? (
+                          <div className="space-y-3" aria-label="Waiting for Copilot response" aria-live="polite">
+                            <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                              <LoaderCircle className="h-3.5 w-3.5 animate-spin text-primary" aria-hidden />
+                              Preparing a response…
+                            </div>
+                            <Skeleton className="h-3 w-11/12" />
+                            <Skeleton className="h-3 w-4/5" />
                           </div>
-                          <Skeleton className="h-3 w-11/12" />
-                          <Skeleton className="h-3 w-4/5" />
-                          <Skeleton className="h-3 w-2/3" />
-                        </div>
+                        ) : null
+                      )}
+                      {message.status && (
+                        <span className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/[0.06] px-2.5 py-1 text-[10px] font-medium text-primary">
+                          <LoaderCircle className="h-3 w-3 animate-spin" aria-hidden />
+                          {message.status.label}
+                        </span>
+                      )}
+                      {message.streamError && (
+                        <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2 text-xs text-destructive">
+                          {message.streamError}
+                        </p>
+                      )}
+                      {message.stopped && (
+                        <p className="text-[10px] text-muted-foreground">Response stopped.</p>
                       )}
                     </div>
                     {message.pendingAction && <PendingActionCard action={message.pendingAction} />}
@@ -224,15 +248,22 @@ export function ChatPanel({
             disabled={isRunning}
             className="max-h-28 min-h-10 flex-1 resize-none bg-transparent px-2.5 py-2.5 text-sm leading-relaxed outline-none placeholder:text-muted-foreground/80 disabled:opacity-60"
           />
-          <Button
-            type="submit"
-            size="icon"
-            className="h-10 w-10 shrink-0 rounded-xl"
-            disabled={!draft.trim() || isRunning}
-            aria-label="Send message"
-          >
-            <Send className="h-4 w-4" aria-hidden />
-          </Button>
+          {isRunning ? (
+            <Button type="button" size="sm" variant="outline" className="h-10 shrink-0 rounded-xl" onClick={onStop}>
+              <Square className="h-3.5 w-3.5 fill-current" aria-hidden />
+              Stop
+            </Button>
+          ) : (
+            <Button
+              type="submit"
+              size="icon"
+              className="h-10 w-10 shrink-0 rounded-xl"
+              disabled={!draft.trim()}
+              aria-label="Send message"
+            >
+              <Send className="h-4 w-4" aria-hidden />
+            </Button>
+          )}
         </div>
         <div className="mt-2 flex items-center justify-between gap-3 px-1 text-[10px] text-muted-foreground">
           <span>Live account data · Sent securely</span>
