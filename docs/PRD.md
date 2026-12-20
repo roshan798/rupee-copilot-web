@@ -13,7 +13,7 @@ Indian users track money across UPI, cards, cash and net banking but lack a calm
 - Honest states: loading, empty and error are designed, not afterthoughts.
 - Accessible, responsive (desktop-first, works on mobile), light + dark.
 
-## Scope (backend Stages 0–5 — implemented)
+## Scope (backend Stages 0–6 — implemented)
 | Area | Requirements |
 |---|---|
 | Auth & session | Sign up, sign in, sign out; cookie JWT; CSRF bootstrap; silent refresh on 401; redirect to sign-in when unrecoverable. |
@@ -25,9 +25,15 @@ Indian users track money across UPI, cards, cash and net banking but lack a calm
 | Analytics | Totals, net cash flow, month-over-month change (amount and %), category breakdown, top merchants, income vs expenses trend, budget utilization. |
 | Notifications | View all or unread notifications, track unread count, and mark one or all as read. |
 | Monthly snapshots | Browse automatically generated monthly income, spending, savings rate, and top category/merchant summaries. |
+| AI Copilot | Multi-agent, memory-aware finance chat; restore conversation history; prepare transaction drafts and require explicit user confirmation before saving. |
+
+## AI Copilot API flow
+- The protected frontend calls `POST /api/v1/copilot/ask` with `{ conversationId, question }` and cookie credentials. The backend creates a conversation when `conversationId` is `null`, and returns its ID, routed intent, answer, and optional pending transaction draft.
+- A saved conversation is restored with `GET /api/v1/copilot/conversations/{conversationId}/messages`. The ID is backend-generated; the frontend may persist it locally for reload recovery.
+- A pending transaction is displayed for review and is not saved until the user calls `POST /api/v1/copilot/actions/{actionId}/confirm`. Users can discard it with `POST /api/v1/copilot/actions/{actionId}/cancel`.
+- Confirmation handles expired, already-processed, and unavailable drafts without removing chat history. A successful confirmation refreshes ledger, budget, and analytics data.
 
 ## Out of scope / upcoming
-- **Stage 6 — AI Copilot**: the protected frontend chat calls `POST /api/v1/copilot/ask` with cookie credentials. Answers use the authenticated tenant context and live backend finance tools.
 - Email verification / password reset (no endpoints).
 - Offline mode, CSV import/export, multi-currency conversion.
 

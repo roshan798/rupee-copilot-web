@@ -37,6 +37,7 @@ export const qk = {
   },
   copilot: {
     all: ['copilot'] as const,
+    messages: (conversationId: string) => ['copilot', 'messages', conversationId] as const,
   },
   users: {
     all: ['users'] as const,

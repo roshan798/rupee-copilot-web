@@ -3,25 +3,32 @@ import { Bot, RotateCcw, Send, Sparkles, UserRound } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import type { CopilotIntent, CopilotMessageRole, PendingActionDto } from '@/api/types';
+import { PendingActionCard } from './PendingActionCard';
+
 export interface ChatMessage {
   id: string;
-  role: 'user' | 'assistant';
+  role: CopilotMessageRole;
   content?: string;
+  intent?: CopilotIntent;
+  pendingAction?: PendingActionDto | null;
   kind?: 'answer' | 'error';
 }
 
 interface ChatPanelProps {
   messages: ChatMessage[];
   isRunning: boolean;
+  isLoadingHistory: boolean;
+  historyError: string | null;
   resetVersion: number;
   onSubmit: (prompt: string) => void;
 }
 
-const SUGGESTED_PROMPTS = [
-  'How much did I spend this month?',
-  'What is my remaining budget this month?',
-  'Compare my spending by category.',
-  'What recurring payments do I have coming up?',
+const STARTER_QUESTIONS = [
+  'Summarize my spending this month.',
+  'How much have I spent by category this month?',
+  'What is my overall budget status?',
+  'I want to log an expense.',
 ] as const;
 
 function renderInlineMarkdown(text: string, keyPrefix: string): ReactNode[] {
@@ -52,7 +59,14 @@ function renderMessage(content: string): ReactNode {
   });
 }
 
-export function ChatPanel({ messages, isRunning, resetVersion, onSubmit }: ChatPanelProps) {
+export function ChatPanel({
+  messages,
+  isRunning,
+  isLoadingHistory,
+  historyError,
+  resetVersion,
+  onSubmit,
+}: ChatPanelProps) {
   const [draft, setDraft] = useState('');
   const messageEndRef = useRef<HTMLDivElement>(null);
 
@@ -102,7 +116,18 @@ export function ChatPanel({ messages, isRunning, resetVersion, onSubmit }: ChatP
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-5" aria-live="polite">
-        {messages.length === 0 ? (
+        {historyError && (
+          <p role="alert" className="mb-4 rounded-xl border border-destructive/20 bg-destructive/5 px-3.5 py-3 text-xs leading-relaxed text-destructive">
+            {historyError}
+          </p>
+        )}
+        {isLoadingHistory ? (
+          <div className="space-y-4 py-4" aria-label="Loading conversation history">
+            <Skeleton className="ml-auto h-16 w-3/4 rounded-2xl" />
+            <Skeleton className="h-24 w-4/5 rounded-2xl" />
+            <Skeleton className="ml-auto h-14 w-2/3 rounded-2xl" />
+          </div>
+        ) : messages.length === 0 ? (
           <div className="mx-auto flex h-full max-w-xl flex-col justify-center py-4">
             <div className="mb-6 text-center">
               <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/15">
@@ -110,25 +135,22 @@ export function ChatPanel({ messages, isRunning, resetVersion, onSubmit }: ChatP
               </span>
               <h3 className="text-xl font-bold">A clearer view of your money</h3>
               <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
-                Ask about your spending, budgets, categories, or recurring payments.
+                Ask your finance copilot a question to get started.
               </p>
             </div>
             <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-              Try a suggested prompt
+              Try asking
             </p>
             <div className="grid gap-2">
-              {SUGGESTED_PROMPTS.map((prompt, index) => (
+              {STARTER_QUESTIONS.map((question) => (
                 <button
-                  key={prompt}
+                  key={question}
                   type="button"
                   disabled={isRunning}
-                  onClick={() => submitPrompt(prompt)}
-                  className="group flex items-start gap-3 rounded-xl border border-border/80 bg-background/60 p-3.5 text-left text-sm leading-relaxed transition-colors hover:border-primary/30 hover:bg-primary/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+                  onClick={() => submitPrompt(question)}
+                  className="rounded-xl border border-border/80 bg-background/60 px-3.5 py-3 text-left text-sm text-foreground/85 transition-colors hover:border-primary/30 hover:bg-primary/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
                 >
-                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-secondary text-[11px] font-semibold text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">
-                    0{index + 1}
-                  </span>
-                  <span className="text-foreground/85">{prompt}</span>
+                  {question}
                 </button>
               ))}
             </div>
@@ -136,7 +158,7 @@ export function ChatPanel({ messages, isRunning, resetVersion, onSubmit }: ChatP
         ) : (
           <div className="space-y-5">
             {messages.map((message) =>
-              message.role === 'user' ? (
+              message.role === 'USER' ? (
                 <div key={message.id} className="flex justify-end gap-3">
                   <div className="max-w-[88%] rounded-2xl rounded-tr-md border border-primary/15 bg-primary/[0.09] px-4 py-3 text-sm leading-relaxed text-foreground sm:max-w-[80%]">
                     {message.content}
@@ -151,7 +173,16 @@ export function ChatPanel({ messages, isRunning, resetVersion, onSubmit }: ChatP
                     <Bot className="h-4 w-4" aria-hidden />
                   </span>
                   <div className="min-w-0 max-w-[92%] space-y-3 sm:max-w-[88%]">
-                    <div className="space-y-2 rounded-2xl rounded-tl-md border border-border/70 bg-background/70 px-4 py-3.5 text-sm leading-relaxed text-foreground/85">
+                    <div className={`space-y-2 rounded-2xl rounded-tl-md border px-4 py-3.5 text-sm leading-relaxed ${
+                      message.kind === 'error'
+                        ? 'border-destructive/20 bg-destructive/[0.04] text-destructive'
+                        : 'border-border/70 bg-background/70 text-foreground/85'
+                    }`}>
+                      {message.intent && (
+                        <Badge variant="outline" className="mb-1 text-[9px] uppercase tracking-wide">
+                          {message.intent}
+                        </Badge>
+                      )}
                       {message.content ? (
                         renderMessage(message.content)
                       ) : (
@@ -166,6 +197,7 @@ export function ChatPanel({ messages, isRunning, resetVersion, onSubmit }: ChatP
                         </div>
                       )}
                     </div>
+                    {message.pendingAction && <PendingActionCard action={message.pendingAction} />}
                   </div>
                 </div>
               ),
@@ -173,7 +205,7 @@ export function ChatPanel({ messages, isRunning, resetVersion, onSubmit }: ChatP
             <div ref={messageEndRef} />
           </div>
         )}
-        {messages.length === 0 && <div ref={messageEndRef} />}
+        {(messages.length === 0 || isLoadingHistory) && <div ref={messageEndRef} />}
       </div>
 
       <form onSubmit={handleSubmit} className="border-t border-border/70 bg-background/40 p-3.5 sm:p-4">

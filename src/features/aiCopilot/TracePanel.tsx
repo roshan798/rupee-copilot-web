@@ -1,47 +1,20 @@
-import { Activity, Check, Database, LoaderCircle, ShieldCheck, Sparkles, Wrench } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { Activity, LoaderCircle, MessageSquareText, Sparkles } from 'lucide-react';
 
 interface TracePanelProps {
+  conversationId: string | null;
+  messageCount: number;
+  isLoading: boolean;
   isRunning: boolean;
-  hasResponse: boolean;
-  error: Error | null;
 }
 
-const STAGES = [
-  {
-    label: 'Authentication',
-    description: 'Resolved by the Spring Security principal',
-    icon: ShieldCheck,
-    tone: 'border-sky-500/20 bg-sky-500/[0.07] text-sky-600 dark:text-sky-300',
-  },
-  {
-    label: 'Finance context',
-    description: 'Retrieval and live PostgreSQL tools',
-    icon: Database,
-    tone: 'border-violet-500/20 bg-violet-500/[0.07] text-violet-600 dark:text-violet-300',
-  },
-  {
-    label: 'Tool execution',
-    description: 'Tenant-scoped spending and budget tools',
-    icon: Wrench,
-    tone: 'border-amber-500/25 bg-amber-500/[0.08] text-amber-700 dark:text-amber-300',
-  },
-  {
-    label: 'Answer',
-    description: 'Gemini response synthesis',
-    icon: Sparkles,
-    tone: 'border-indigo-500/20 bg-indigo-500/[0.07] text-indigo-600 dark:text-indigo-300',
-  },
-] as const;
-
-export function TracePanel({ isRunning, hasResponse, error }: TracePanelProps) {
-  const statusText = isRunning
-    ? 'Generating answer…'
-    : error
-      ? 'Request failed'
-      : hasResponse
-        ? 'Answer received'
-        : 'Ready';
+export function TracePanel({ conversationId, messageCount, isLoading, isRunning }: TracePanelProps) {
+  const statusText = isLoading
+    ? 'Restoring conversation…'
+    : isRunning
+      ? 'Waiting for Copilot…'
+      : conversationId
+        ? 'Conversation saved'
+        : 'New conversation';
 
   return (
     <section className="flex min-h-[560px] flex-col overflow-hidden rounded-2xl border border-border/80 bg-card/85 shadow-sm xl:h-full xl:min-h-0">
@@ -51,56 +24,40 @@ export function TracePanel({ isRunning, hasResponse, error }: TracePanelProps) {
             <Activity className="h-5 w-5" aria-hidden />
           </span>
           <div className="min-w-0">
-            <h2 className="truncate text-sm font-bold">Live request</h2>
+            <h2 className="truncate text-sm font-bold">Conversation memory</h2>
             <p className="mt-0.5 truncate text-xs text-muted-foreground">{statusText}</p>
           </div>
         </div>
-        {isRunning ? (
-          <LoaderCircle className="h-4 w-4 animate-spin text-primary" aria-label="Request running" />
-        ) : error ? (
-          <span className="h-2 w-2 rounded-full bg-destructive" aria-label="Request failed" />
-        ) : (
-          <span className={cn('h-2 w-2 rounded-full', hasResponse ? 'bg-emerald-500' : 'bg-muted-foreground/40')} />
+        {(isLoading || isRunning) && (
+          <LoaderCircle className="h-4 w-4 animate-spin text-primary" aria-label="Conversation request in progress" />
         )}
       </header>
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5" aria-live="polite">
-        <div className="mb-4 rounded-xl border border-border/70 bg-background/50 px-3.5 py-3">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Backend pipeline</p>
-          <p className="mt-1 text-xs leading-relaxed text-foreground/80">
-            Each answer is generated from the authenticated user’s finance context. This panel does not simulate or cache a trace.
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-5" aria-live="polite">
+        <div className="rounded-xl border border-border/70 bg-background/50 p-4">
+          <div className="flex items-center gap-2 text-xs font-semibold">
+            <Sparkles className="h-4 w-4 text-primary" aria-hidden />
+            Backend-managed conversation
+          </div>
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+            The conversation ID is assigned by the backend on your first message. Your active conversation can be restored when you return.
           </p>
         </div>
 
-        <div className="space-y-3">
-          {STAGES.map((stage, index) => {
-            const StageIcon = stage.icon;
-            const complete = hasResponse && !isRunning && !error;
-            return (
-              <div
-                key={stage.label}
-                className="flex items-start gap-3 rounded-xl border border-border/70 bg-card/70 p-3.5"
-              >
-                <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border', stage.tone)}>
-                  <StageIcon className="h-[18px] w-[18px]" aria-hidden />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                    Step {index + 1}
-                  </p>
-                  <h3 className="mt-1 text-xs font-semibold">{stage.label}</h3>
-                  <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{stage.description}</p>
-                </div>
-                {isRunning ? (
-                  <LoaderCircle className="mt-1 h-4 w-4 animate-spin text-primary" aria-label="In progress" />
-                ) : complete ? (
-                  <Check className="mt-1 h-4 w-4 text-emerald-500" aria-label="Complete" />
-                ) : (
-                  <span className="mt-1 h-2 w-2 rounded-full bg-muted-foreground/35" aria-label="Waiting" />
-                )}
-              </div>
-            );
-          })}
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+          <div className="rounded-xl border border-border/70 bg-card/70 p-4">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Conversation ID</p>
+            <p className="mt-2 break-all font-mono text-xs text-foreground">
+              {conversationId ?? 'Assigned after your first message'}
+            </p>
+          </div>
+          <div className="rounded-xl border border-border/70 bg-card/70 p-4">
+            <div className="flex items-center gap-2">
+              <MessageSquareText className="h-4 w-4 text-muted-foreground" aria-hidden />
+              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Messages in this chat</p>
+            </div>
+            <p className="mt-2 tabular text-2xl font-bold">{messageCount}</p>
+          </div>
         </div>
       </div>
     </section>

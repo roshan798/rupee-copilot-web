@@ -250,11 +250,45 @@ export interface NotificationUnreadCount {
 }
 
 // ---- AI Copilot -----------------------------------------------------------
+export type CopilotIntent = 'GENERAL' | 'ANALYTICS' | 'ACTION';
+export type CopilotMessageRole = 'USER' | 'ASSISTANT' | 'SYSTEM';
+
+export interface PendingActionDto {
+  actionId: string;
+  type: 'EXPENSE' | 'INCOME';
+  amount: number;
+  categoryId: number;
+  categoryName: string;
+  date: LocalDate;
+  description: string;
+  merchant: string | null;
+  paymentMethod: string;
+}
+
 export interface CopilotAskRequest {
+  conversationId: string | null;
   question: string;
 }
+
 export interface CopilotAskResponse {
+  conversationId: string;
+  intent: CopilotIntent;
   answer: string;
+  pendingAction: PendingActionDto | null;
+}
+
+export interface CopilotMessage {
+  id: number;
+  role: CopilotMessageRole;
+  content: string;
+  createdAt: DateTime;
+}
+
+export interface CopilotActionResponse {
+  actionId: string;
+  status: 'CONFIRMED' | 'CANCELLED';
+  message: string;
+  record?: unknown;
 }
 
 // ---- Monthly snapshots -----------------------------------------------------

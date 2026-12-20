@@ -23,7 +23,7 @@ src/
     layout/       AppLayout, Sidebar, Topbar, navigation
     charts/       CategoryDonut, MerchantsChart, IncomeExpenseChart, BudgetUtilizationChart, ChartCard
   features/       auth, profile, admin, categories, transactions, recurring, budgets, dashboard, notifications, snapshots,
-                  aiCopilot (live Copilot chat via the backend endpoint)
+                  aiCopilot (conversation chat, history, HITL transaction confirmation)
   app/            providers, router, guards, theme
   pages/          NotFound, Forbidden, RouteError
 ```
@@ -59,4 +59,8 @@ src/
 - Income-by-category uses `expenses/summary/by-category?type=INCOME`; ledger period totals use `expenses/summary/total`.
 - Signup does not auto-login; user is sent to `/login`.
 - `/api/v1/test` (health) is not used by the UI.
-- The AI Copilot chat uses `POST /api/v1/copilot/ask`; it sends the question and credentials and renders the backend `answer`.
+- AI Copilot API helpers live in `api/endpoints/copilot.ts`; all use the shared credentialed Axios client and response-envelope handling.
+- `POST /api/v1/copilot/ask` sends `{ conversationId, question }`. The frontend starts with a `null` ID and stores only the conversation ID returned by the backend.
+- `GET /api/v1/copilot/conversations/{conversationId}/messages` restores the saved conversation. The active ID is persisted in local storage to support reload recovery.
+- Assistant replies render the returned intent and optional `pendingAction`. The `PendingActionCard` calls the confirm/cancel endpoints; a confirmed transaction invalidates expense, budget, and analytics query families.
+- Copilot errors use the shared `ApiError` handling; Spring Problem Details `detail` is surfaced for applicable non-5xx errors, while 5xx responses remain generic.

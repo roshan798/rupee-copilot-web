@@ -47,6 +47,7 @@ function defaultMessage(status: number): string {
   if (status === 403) return "You don't have permission to do that.";
   if (status === 404) return "We couldn't find that. It may have been removed or belongs to another account.";
   if (status === 409) return 'That conflicts with existing data.';
+  if (status === 410) return 'This request has expired.';
   if (status >= 500) return 'Something went wrong on our side. Please try again in a moment.';
   return 'The request could not be completed.';
 }
@@ -69,7 +70,9 @@ export function toApiError(error: unknown): ApiError {
     const { status, data } = error.response;
     const body = data && typeof data === 'object' ? data : undefined;
     // Never surface raw 5xx messages to users.
-    const message = status >= 500 ? defaultMessage(status) : body?.message || defaultMessage(status);
+    const problemDetail =
+      body && 'detail' in body && typeof body.detail === 'string' ? body.detail : undefined;
+    const message = status >= 500 ? defaultMessage(status) : body?.message || problemDetail || defaultMessage(status);
     return new ApiError({ status, message, code: body?.error?.code, fieldErrors: body?.error?.fieldErrors });
   }
 
