@@ -33,6 +33,7 @@ Indian users track money across UPI, cards, cash and net banking but lack a calm
 - A saved conversation is restored with `GET /api/v1/copilot/conversations/{conversationId}/messages`. The ID is backend-generated; the frontend may persist it locally for reload recovery.
 - The frontend parses SSE frames from a credentialed `fetch` stream (not `EventSource`), supports stopping an in-flight response, and preserves partial replies when a stream reports an error.
 - Assistant replies support formatted Markdown in the conversation.
+- Assistant messages expose live and persisted execution steps in a collapsible timeline when step data is available.
 - A pending transaction is displayed for review and is not saved until the user calls `POST /api/v1/copilot/actions/{actionId}/confirm`. Users can discard it with `POST /api/v1/copilot/actions/{actionId}/cancel`.
 - Confirmation handles expired, already-processed, and unavailable drafts without removing chat history. A successful confirmation refreshes ledger, budget, and analytics data.
 

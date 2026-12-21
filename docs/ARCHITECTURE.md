@@ -64,6 +64,7 @@ src/
 - `GET /api/v1/copilot/conversations` populates the responsive chat-history sidebar; `DELETE /api/v1/copilot/conversations/{conversationId}` uses the shared destructive confirmation dialog and resets the active chat when needed.
 - `POST /api/v1/copilot/ask/stream` sends `{ conversationId, question }` with `Accept: text/event-stream`. A buffered `ReadableStream` parser dispatches `meta`, `token`, `status`, `action`, `done`, and `error` events; the frontend starts with a `null` ID and stores only the ID returned by the backend.
 - Copilot messages render Markdown with `react-markdown` and `remark-gfm`.
+- Assistant history can include typed execution steps; live route metadata and status events are retained on the in-flight message and shown in a collapsed-by-default timeline.
 - `GET /api/v1/copilot/conversations/{conversationId}/messages` restores the saved conversation. The active ID is persisted in local storage to support reload recovery.
 - Assistant replies stream incrementally, render the returned intent(s) and optional `pendingAction`, and can be stopped with an `AbortController`. The `PendingActionCard` calls the confirm/cancel endpoints; a confirmed transaction invalidates expense, budget, and analytics query families.
 - Copilot errors use the shared `ApiError` handling; Spring Problem Details `detail` is surfaced for applicable non-5xx errors, while 5xx responses remain generic.

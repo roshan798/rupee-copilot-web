@@ -45,6 +45,7 @@ function mapHistoryMessage(message: CopilotMessage): ChatMessage {
     id: String(message.id),
     role: message.role,
     content: message.content,
+    steps: message.steps,
   };
 }
 
@@ -114,6 +115,15 @@ export function AiCopilotPage() {
           ...message,
           intent: event.data.intent,
           intents: event.data.intents,
+          steps: [
+            ...(message.steps ?? []),
+            {
+              stepOrder: (message.steps?.length ?? 0) + 1,
+              stepType: 'ROUTER',
+              label: 'Request routed',
+              detail: event.data.intents.join(' · '),
+            },
+          ],
         }));
         if (requestConversationId === null) {
           setConversationId(event.data.conversationId);
@@ -130,7 +140,19 @@ export function AiCopilotPage() {
         }));
         break;
       case 'status':
-        updateAssistantMessage(assistantId, (message) => ({ ...message, status: event.data }));
+        updateAssistantMessage(assistantId, (message) => ({
+          ...message,
+          status: event.data,
+          steps: [
+            ...(message.steps ?? []),
+            {
+              stepOrder: (message.steps?.length ?? 0) + 1,
+              stepType: 'AGENT',
+              label: event.data.label,
+              detail: event.data.step,
+            },
+          ],
+        }));
         break;
       case 'action':
         updateAssistantMessage(assistantId, (message) => ({

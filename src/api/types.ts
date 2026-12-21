@@ -252,6 +252,14 @@ export interface NotificationUnreadCount {
 // ---- AI Copilot -----------------------------------------------------------
 export type CopilotIntent = 'GENERAL' | 'ANALYTICS' | 'ACTION';
 export type CopilotMessageRole = 'USER' | 'ASSISTANT' | 'SYSTEM';
+export type ExecutionStepType = 'ROUTER' | 'AGENT' | 'TOOL' | 'RAG';
+
+export interface ExecutionStep {
+  stepOrder: number;
+  stepType: ExecutionStepType;
+  label: string;
+  detail?: string | null;
+}
 
 export interface PendingActionDto {
   actionId: string;
@@ -306,6 +314,7 @@ export interface CopilotMessage {
   role: CopilotMessageRole;
   content: string;
   createdAt: DateTime;
+  steps?: ExecutionStep[];
 }
 
 export interface CopilotConversation {

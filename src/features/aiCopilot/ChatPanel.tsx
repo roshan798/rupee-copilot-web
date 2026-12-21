@@ -1,11 +1,32 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { Bot, LoaderCircle, RotateCcw, Send, Sparkles, Square, UserRound } from 'lucide-react';
+import {
+  Bot,
+  ChevronDown,
+  ChevronUp,
+  Circle,
+  LoaderCircle,
+  RotateCcw,
+  Route,
+  Search,
+  Send,
+  Sparkles,
+  Square,
+  UserRound,
+  Wrench,
+} from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import type { CopilotIntent, CopilotMessageRole, CopilotStreamStatus, PendingActionDto } from '@/api/types';
+import type {
+  CopilotIntent,
+  CopilotMessageRole,
+  CopilotStreamStatus,
+  ExecutionStep,
+  ExecutionStepType,
+  PendingActionDto,
+} from '@/api/types';
 import { PendingActionCard } from './PendingActionCard';
 
 export interface ChatMessage {
@@ -14,6 +35,7 @@ export interface ChatMessage {
   content?: string;
   intent?: CopilotIntent;
   intents?: string[];
+  steps?: ExecutionStep[];
   pendingAction?: PendingActionDto | null;
   status?: CopilotStreamStatus;
   streamError?: string;
@@ -37,6 +59,13 @@ const STARTER_QUESTIONS = [
   'I want to log an expense.',
 ] as const;
 
+const STEP_ICONS: Record<ExecutionStepType, typeof Circle> = {
+  ROUTER: Route,
+  AGENT: Bot,
+  TOOL: Wrench,
+  RAG: Search,
+};
+
 function MarkdownContent({ content }: { content: string }) {
   return (
     <div className="[&_a]:text-primary [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-primary/30 [&_blockquote]:pl-3 [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_code]:py-0.5 [&_h1]:mb-2 [&_h1]:mt-3 [&_h1]:text-lg [&_h1]:font-bold [&_h2]:mb-2 [&_h2]:mt-3 [&_h2]:text-base [&_h2]:font-semibold [&_h3]:mb-1 [&_h3]:mt-2 [&_h3]:font-semibold [&_li]:my-1 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-2 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 [&_pre]:my-3 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-muted [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_strong]:font-semibold [&_strong]:text-foreground [&_table]:my-3 [&_table]:w-full [&_td]:border [&_td]:border-border [&_td]:px-2 [&_td]:py-1 [&_th]:border [&_th]:border-border [&_th]:bg-muted [&_th]:px-2 [&_th]:py-1 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5">
@@ -55,6 +84,7 @@ export function ChatPanel({
   onStop,
 }: ChatPanelProps) {
   const [draft, setDraft] = useState('');
+  const [expandedSteps, setExpandedSteps] = useState<Set<string>>(() => new Set());
   const messageEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -160,6 +190,66 @@ export function ChatPanel({
                     <Bot className="h-4 w-4" aria-hidden />
                   </span>
                   <div className="min-w-0 max-w-[92%] space-y-3 sm:max-w-[88%]">
+                    {message.status && (
+                      <div className="flex items-center gap-2 px-1 text-xs text-muted-foreground" role="status" aria-live="polite">
+                        <LoaderCircle className="h-3.5 w-3.5 animate-spin text-primary" aria-hidden />
+                        <span className="animate-pulse">{message.status.label}</span>
+                      </div>
+                    )}
+                    {!!message.steps?.length && (
+                      <div className="space-y-2">
+                        <button
+                          type="button"
+                          className="inline-flex items-center gap-1 rounded-md px-1 py-0.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          aria-expanded={expandedSteps.has(message.id)}
+                          onClick={() =>
+                            setExpandedSteps((current) => {
+                              const next = new Set(current);
+                              if (next.has(message.id)) next.delete(message.id);
+                              else next.add(message.id);
+                              return next;
+                            })
+                          }
+                        >
+                          {expandedSteps.has(message.id) ? (
+                            <>
+                              <ChevronUp className="h-3.5 w-3.5" aria-hidden />
+                              Hide steps
+                            </>
+                          ) : (
+                            <>
+                              <ChevronDown className="h-3.5 w-3.5" aria-hidden />
+                              Show steps ({message.steps.length})
+                            </>
+                          )}
+                        </button>
+                        {expandedSteps.has(message.id) && (
+                          <div className="ml-1 border-l border-border/80 py-1 pl-3.5">
+                            {[...message.steps]
+                              .sort((first, second) => first.stepOrder - second.stepOrder)
+                              .map((step) => {
+                                const StepIcon = STEP_ICONS[step.stepType];
+                                return (
+                                  <div key={`${message.id}-step-${step.stepOrder}`} className="relative pb-3 last:pb-0">
+                                    <span className="absolute -left-[1.18rem] top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-card text-muted-foreground">
+                                      <StepIcon className="h-3 w-3" aria-hidden />
+                                    </span>
+                                    <p className="text-xs font-medium text-foreground/85">{step.label}</p>
+                                    {step.detail && (
+                                      <p className="mt-0.5 whitespace-pre-wrap text-[11px] leading-relaxed text-muted-foreground">
+                                        {step.detail}
+                                      </p>
+                                    )}
+                                    <span className="mt-1 inline-block rounded bg-muted/70 px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-muted-foreground">
+                                      {step.stepType}
+                                    </span>
+                                  </div>
+                                );
+                              })}
+                          </div>
+                        )}
+                      </div>
+                    )}
                     <div className="whitespace-pre-wrap space-y-2 rounded-2xl rounded-tl-md border border-border/70 bg-background/70 px-4 py-3.5 text-sm leading-relaxed text-foreground/85">
                       {message.intents && message.intents.length > 1 ? (
                         <div className="mb-1 flex flex-wrap gap-1.5">
@@ -187,12 +277,6 @@ export function ChatPanel({
                             <Skeleton className="h-3 w-4/5" />
                           </div>
                         ) : null
-                      )}
-                      {message.status && (
-                        <span className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/[0.06] px-2.5 py-1 text-[10px] font-medium text-primary">
-                          <LoaderCircle className="h-3 w-3 animate-spin" aria-hidden />
-                          {message.status.label}
-                        </span>
                       )}
                       {message.streamError && (
                         <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2 text-xs text-destructive">
