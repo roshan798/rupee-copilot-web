@@ -19,6 +19,10 @@
 - [x] AI Copilot: protected `/ai-copilot` SSE-streamed multi-agent chat, backend-generated conversation IDs, and persisted history restore
 - [x] AI Copilot Markdown rendering for chat messages
 - [x] AI Copilot live and persisted execution-step timelines
+- [x] AI Copilot accessible chat layout with desktop history collapsed by default
+- [x] Full-height Copilot workspace with header actions and app-wide floating shortcut outside the chat page
+- [x] Floating Copilot chat window shares conversation, stream, and pending-action state with the full-page experience
+- [x] Copilot AI usage dialog shows per-user token consumption by period, agent, and model
 - [x] AI Copilot conversation sidebar: list, select, and confirm deletion of saved conversations; responsive mobile drawer
 - [x] Human-in-the-loop transaction drafts: review, confirm, or cancel; refresh ledger-related queries after confirmation
 - [x] Responsive layout + light/dark theme

@@ -331,6 +331,21 @@ export interface CopilotActionResponse {
   record?: unknown;
 }
 
+export interface AiUsageBreakdown {
+  agentName: string;
+  modelName: string;
+  promptTokens: number;
+  completionTokens: number;
+  totalTokens: number;
+}
+
+export interface AiUsageSummary {
+  days: number;
+  since: DateTime;
+  totalTokens: number;
+  breakdown: AiUsageBreakdown[];
+}
+
 // ---- Monthly snapshots -----------------------------------------------------
 export interface MonthlySnapshot {
   id: number;

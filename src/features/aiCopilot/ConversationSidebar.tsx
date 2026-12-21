@@ -42,7 +42,10 @@ export function ConversationSidebar({
 
   return (
     <>
-      <aside className="flex h-full min-h-[420px] flex-col overflow-hidden rounded-2xl border border-border/80 bg-card/85 shadow-sm xl:min-h-0">
+      <aside
+        aria-label="Conversation history"
+        className="flex h-full min-h-[420px] flex-col overflow-hidden rounded-2xl border border-border/80 bg-card/85 shadow-sm xl:min-h-0"
+      >
         <div className="flex items-center justify-between gap-2 border-b border-border/70 p-4">
           <div className="flex min-w-0 items-center gap-2.5">
             <MessagesSquare className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
@@ -52,7 +55,7 @@ export function ConversationSidebar({
             type="button"
             variant="ghost"
             size="icon"
-            className="h-8 w-8 shrink-0"
+            className="h-11 w-11 shrink-0"
             onClick={onNewChat}
             aria-label="Start a new chat"
             title="New chat"
@@ -96,7 +99,7 @@ export function ConversationSidebar({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 shrink-0 text-muted-foreground opacity-100 hover:text-destructive sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+                  className="h-11 w-11 shrink-0 text-muted-foreground opacity-100 hover:text-destructive sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
                   onClick={() => setConversationToDelete(conversation)}
                   aria-label={`Delete conversation ${conversation.title}`}
                   title="Delete conversation"

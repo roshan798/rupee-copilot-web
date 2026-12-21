@@ -33,12 +33,13 @@ const SIDE_CLASSES = {
 interface DialogContentProps extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {
   side?: keyof typeof SIDE_CLASSES;
   hideClose?: boolean;
+  showOverlay?: boolean;
 }
 
 const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.Content>, DialogContentProps>(
-  ({ className, children, side = 'center', hideClose = false, ...props }, ref) => (
+  ({ className, children, side = 'center', hideClose = false, showOverlay = true, ...props }, ref) => (
     <DialogPrimitive.Portal>
-      <DialogOverlay />
+      {showOverlay && <DialogOverlay />}
       <DialogPrimitive.Content
         ref={ref}
         className={cn(

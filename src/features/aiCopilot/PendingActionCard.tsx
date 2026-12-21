@@ -1,48 +1,19 @@
-import { useRef, useState } from 'react';
 import { Check, CircleSlash, LoaderCircle } from 'lucide-react';
-import { ApiError } from '@/api/errors';
 import type { PendingActionDto } from '@/api/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatINR } from '@/lib/format';
-import { useCancelCopilotAction, useConfirmCopilotAction } from './hooks';
-
-type ActionState = 'PENDING' | 'CONFIRMED' | 'CANCELLED' | 'CLOSED';
+import { useCopilotSession } from './CopilotSessionContext';
 
 export function PendingActionCard({ action }: { action: PendingActionDto }) {
-  const [state, setState] = useState<ActionState>('PENDING');
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const actionInFlight = useRef(false);
-  const confirmAction = useConfirmCopilotAction();
-  const cancelAction = useCancelCopilotAction();
-  const isPending = confirmAction.isPending || cancelAction.isPending;
-  const isClosed = state !== 'PENDING';
-
-  const handleAction = async (actionType: 'confirm' | 'cancel') => {
-    if (actionInFlight.current || isClosed) return;
-    actionInFlight.current = true;
-    setErrorMessage(null);
-    try {
-      if (actionType === 'confirm') {
-        await confirmAction.mutateAsync(action.actionId);
-        setState('CONFIRMED');
-      } else {
-        await cancelAction.mutateAsync(action.actionId);
-        setState('CANCELLED');
-      }
-    } catch (error: unknown) {
-      if (error instanceof ApiError) {
-        setErrorMessage(error.message);
-        if (error.status === 409 || error.status === 410 || error.status === 404) {
-          setState('CLOSED');
-        }
-      } else {
-        setErrorMessage('Could not complete this action. Check your connection and try again.');
-      }
-    } finally {
-      actionInFlight.current = false;
-    }
+  const { actionStates, resolvePendingAction } = useCopilotSession();
+  const actionState = actionStates[action.actionId] ?? {
+    status: 'PENDING' as const,
+    isSubmitting: false,
+    submittingAction: null,
+    errorMessage: null,
   };
+  const isClosed = actionState.status !== 'PENDING';
 
   return (
     <section className="rounded-xl border border-primary/20 bg-primary/[0.035] p-4" aria-label="Transaction confirmation">
@@ -80,19 +51,19 @@ export function PendingActionCard({ action }: { action: PendingActionDto }) {
         </div>
       </dl>
 
-      {errorMessage && (
+      {actionState.errorMessage && (
         <p role="alert" className="mt-3 rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2 text-xs text-destructive">
-          {errorMessage}
+          {actionState.errorMessage}
         </p>
       )}
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        {state === 'CONFIRMED' ? (
+        {actionState.status === 'CONFIRMED' ? (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-3 py-1.5 text-xs font-semibold text-success">
             <Check className="h-3.5 w-3.5" aria-hidden />
             Confirmed &amp; Saved
           </span>
-        ) : state === 'CANCELLED' ? (
+        ) : actionState.status === 'CANCELLED' ? (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold text-muted-foreground">
             <CircleSlash className="h-3.5 w-3.5" aria-hidden />
             Cancelled
@@ -102,20 +73,20 @@ export function PendingActionCard({ action }: { action: PendingActionDto }) {
             <Button
               type="button"
               size="sm"
-              onClick={() => void handleAction('confirm')}
-              disabled={isPending || isClosed}
+              onClick={() => void resolvePendingAction(action.actionId, 'confirm')}
+              disabled={actionState.isSubmitting || isClosed}
             >
-              {confirmAction.isPending && <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden />}
+              {actionState.submittingAction === 'confirm' && <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden />}
               Confirm
             </Button>
             <Button
               type="button"
               size="sm"
               variant="outline"
-              onClick={() => void handleAction('cancel')}
-              disabled={isPending || isClosed}
+              onClick={() => void resolvePendingAction(action.actionId, 'cancel')}
+              disabled={actionState.isSubmitting || isClosed}
             >
-              {cancelAction.isPending && <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden />}
+              {actionState.submittingAction === 'cancel' && <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden />}
               Cancel
             </Button>
           </>

@@ -34,6 +34,11 @@ Indian users track money across UPI, cards, cash and net banking but lack a calm
 - The frontend parses SSE frames from a credentialed `fetch` stream (not `EventSource`), supports stopping an in-flight response, and preserves partial replies when a stream reports an error.
 - Assistant replies support formatted Markdown in the conversation.
 - Assistant messages expose live and persisted execution steps in a collapsible timeline when step data is available.
+- Conversation history is collapsed by default on desktop and available through an accessible toggle; on mobile it opens in a drawer.
+- The message list scrolls independently while the composer stays visible at the bottom of the chat panel across viewport sizes.
+- The global desktop navigation can be expanded from its compact, default-collapsed icon rail.
+- A floating Copilot chat window is available throughout the authenticated app except on the Copilot page. It shares the active conversation, response stream, and transaction-draft state with the full-page experience.
+- The Copilot UI can display authenticated per-user LLM token totals and agent/model breakdowns for 7, 30, or 90 days.
 - A pending transaction is displayed for review and is not saved until the user calls `POST /api/v1/copilot/actions/{actionId}/confirm`. Users can discard it with `POST /api/v1/copilot/actions/{actionId}/cancel`.
 - Confirmation handles expired, already-processed, and unavailable drafts without removing chat history. A successful confirmation refreshes ledger, budget, and analytics data.
 

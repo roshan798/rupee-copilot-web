@@ -10,7 +10,7 @@ export function useCopilotConversations() {
   });
 }
 
-export function useCopilotMessages(conversationId: string | null) {
+export function useCopilotMessages(conversationId: string | null, enabled = true) {
   return useQuery({
     queryKey: qk.copilot.messages(conversationId ?? ''),
     queryFn: () => {
@@ -19,7 +19,16 @@ export function useCopilotMessages(conversationId: string | null) {
       }
       return copilotApi.messages(conversationId);
     },
-    enabled: conversationId !== null,
+    enabled: enabled && conversationId !== null,
+    retry: false,
+  });
+}
+
+export function useCopilotUsageSummary(days: number, enabled = true) {
+  return useQuery({
+    queryKey: qk.copilot.usage(days),
+    queryFn: () => copilotApi.usageSummary(days),
+    enabled,
     retry: false,
   });
 }

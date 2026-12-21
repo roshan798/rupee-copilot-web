@@ -11,6 +11,7 @@ import type {
   CopilotStreamStatus,
   CopilotIntent,
   PendingActionDto,
+  AiUsageSummary,
 } from '../types';
 import { env } from '@/lib/env';
 
@@ -214,4 +215,14 @@ export const copilotApi = {
       method: 'POST',
       withCredentials: true,
     }),
+  usageSummary: (days: number) =>
+    requestData<AiUsageSummary>(
+      {
+        url: '/api/copilot/usage',
+        method: 'GET',
+        params: { days },
+        withCredentials: true,
+      },
+      { unwrapEnvelope: false },
+    ),
 };

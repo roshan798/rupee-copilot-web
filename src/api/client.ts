@@ -232,8 +232,15 @@ export async function request<T>(config: AxiosRequestConfig): Promise<ApiRespons
   return body;
 }
 
-/** Performs a request and returns only `data`. */
-export async function requestData<T>(config: AxiosRequestConfig): Promise<T> {
+/** Performs a request and returns only `data`, or the raw body for non-envelope endpoints. */
+export async function requestData<T>(
+  config: AxiosRequestConfig,
+  options: { unwrapEnvelope?: boolean } = {},
+): Promise<T> {
+  if (options.unwrapEnvelope === false) {
+    const response = await http.request<T>(config);
+    return response.data;
+  }
   const body = await request<T>(config);
   return body.data as T;
 }
