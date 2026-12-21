@@ -14,7 +14,13 @@ import { StatusBadge } from '@/components/shared/StatusBadge';
 import { useAuth } from '@/features/auth/AuthContext';
 import { NotificationBell } from './NotificationBell';
 
-export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
+export function Topbar({
+  onOpenMenu,
+  fullWidth = false,
+}: {
+  onOpenMenu: () => void;
+  fullWidth?: boolean;
+}) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const initials = (user?.fullName ?? '?')
@@ -25,7 +31,11 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
     .join('');
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-border/70 bg-background/75 px-4 backdrop-blur-xl sm:px-6 lg:px-10">
+    <header
+      className={`sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-border/70 bg-background/75 backdrop-blur-xl ${
+        fullWidth ? 'px-2' : 'px-4 sm:px-6 lg:px-10'
+      }`}
+    >
       <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open navigation" onClick={onOpenMenu}>
         <Menu className="h-5 w-5" />
       </Button>

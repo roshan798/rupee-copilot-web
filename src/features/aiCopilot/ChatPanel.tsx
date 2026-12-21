@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import {
+  BarChart3,
   Bot,
   ChevronDown,
   ChevronUp,
@@ -39,8 +40,10 @@ interface ChatPanelProps {
   historyError: string | null;
   resetVersion: number;
   historyExpanded?: boolean;
+  usageExpanded?: boolean;
   onOpenMobileHistory?: () => void;
   onToggleHistory?: () => void;
+  onToggleUsage?: () => void;
   onNewChat?: () => void;
   onSubmit: (prompt: string) => void;
   onStop: () => void;
@@ -76,8 +79,10 @@ export function ChatPanel({
   historyError,
   resetVersion,
   historyExpanded,
+  usageExpanded,
   onOpenMobileHistory,
   onToggleHistory,
+  onToggleUsage,
   onNewChat,
   onSubmit,
   onStop,
@@ -165,7 +170,23 @@ export function ChatPanel({
             <span className="h-2 w-2 rounded-full bg-primary" aria-hidden />
             Private account context
           </Badge>
-          <AiUsageDialog />
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="hidden min-h-11 xl:inline-flex"
+            onClick={onToggleUsage}
+            aria-expanded={usageExpanded}
+            aria-controls={usageExpanded ? 'copilot-ai-usage-panel' : undefined}
+            aria-label={`${usageExpanded ? 'Hide' : 'Show'} AI usage`}
+            disabled={!onToggleUsage}
+          >
+            <BarChart3 className="h-4 w-4" aria-hidden />
+            <span>AI usage</span>
+          </Button>
+          <div className="xl:hidden">
+            <AiUsageDialog compact />
+          </div>
           <Button
             type="button"
             variant="outline"

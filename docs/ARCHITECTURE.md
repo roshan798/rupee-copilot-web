@@ -61,13 +61,13 @@ src/
 - Signup does not auto-login; user is sent to `/login`.
 - `/api/v1/test` (health) is not used by the UI.
 - AI Copilot conversation and action helpers live in `api/endpoints/copilot.ts` and use the shared credentialed Axios client. The streaming ask helper uses credentialed `fetch` through the shared CSRF/session-refresh path so it can read the SSE response body. The raw `GET /api/copilot/usage` response uses `requestData` with envelope unwrapping disabled because it does not use the standard `ApiResponse` envelope.
-- The Copilot header exposes an AI usage dialog with selectable 7-, 30-, and 90-day periods and a per-user total/by-agent-and-model token breakdown.
+- The Copilot header opens a desktop usage side panel, using the available space beside the chat; compact dialogs expose the same 7-, 30-, and 90-day per-user token summary on mobile and in the floating window.
 - `GET /api/v1/copilot/conversations` populates the responsive chat-history sidebar; `DELETE /api/v1/copilot/conversations/{conversationId}` uses the shared destructive confirmation dialog and resets the active chat when needed.
 - `POST /api/v1/copilot/ask/stream` sends `{ conversationId, question }` with `Accept: text/event-stream`. A buffered `ReadableStream` parser dispatches `meta`, `token`, `status`, `action`, `done`, and `error` events; the frontend starts with a `null` ID and stores only the ID returned by the backend.
 - Copilot messages render Markdown with `react-markdown` and `remark-gfm`.
 - Assistant history can include typed execution steps; live route metadata and status events are retained on the in-flight message and shown in a collapsed-by-default timeline.
 - The Copilot history sidebar starts collapsed on desktop and is exposed by an `aria-expanded` toggle; mobile history remains in the accessible drawer. Chat status announcements avoid reading each streamed token, and auto-scroll honors reduced-motion preferences.
-- The Copilot page uses a viewport-filling workspace below the app bar, with a single scrolling message region and a composer anchored to the panel bottom. Chat history and New Chat actions live in the chat header rather than a separate page header.
+- The Copilot page uses the full available canvas below the app bar, without the generic content max-width and with minimal outer gutters. It has a single scrolling message region and a composer anchored to the panel bottom. Chat history and New Chat actions live in the chat header rather than a separate page header.
 - The global desktop navigation starts in a compact icon-rail state and can be expanded with an accessible toggle; mobile navigation remains a full-width drawer.
 - A non-modal floating Copilot chat window is available on authenticated pages outside `/ai-copilot`; the full page and window share conversation, stream, and pending-action state through `CopilotSessionProvider`.
 - `GET /api/v1/copilot/conversations/{conversationId}/messages` restores the saved conversation. The active ID is persisted in local storage to support reload recovery.

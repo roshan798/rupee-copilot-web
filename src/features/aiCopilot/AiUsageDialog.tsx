@@ -101,6 +101,75 @@ function UsageLoadingState() {
   );
 }
 
+type UsageQuery = ReturnType<typeof useCopilotUsageSummary>;
+
+function UsagePeriodControl({
+  days,
+  onChange,
+}: {
+  days: UsagePeriod;
+  onChange: (period: UsagePeriod) => void;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <p className="text-xs font-medium text-muted-foreground">Time period</p>
+      <div role="group" aria-label="Usage period" className="flex items-center gap-1 rounded-lg bg-muted/70 p-1">
+        {USAGE_PERIODS.map((period) => (
+          <Button
+            key={period}
+            type="button"
+            variant={days === period ? 'secondary' : 'ghost'}
+            size="sm"
+            className="h-8 min-w-11 px-2 text-xs"
+            aria-pressed={days === period}
+            onClick={() => onChange(period)}
+          >
+            {period}d
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function UsageContent({ query }: { query: UsageQuery }) {
+  return query.isError ? (
+    <ErrorState error={query.error} title="Usage unavailable" onRetry={() => void query.refetch()} />
+  ) : query.data ? (
+    <UsageSummary summary={query.data} isRefreshing={query.isFetching} />
+  ) : (
+    <UsageLoadingState />
+  );
+}
+
+export function AiUsagePanel({ enabled = true }: { enabled?: boolean }) {
+  const [days, setDays] = useState<UsagePeriod>(30);
+  const usageQuery = useCopilotUsageSummary(days, enabled);
+
+  return (
+    <aside
+      aria-label="AI usage"
+      className="flex h-full min-h-[420px] flex-col overflow-hidden rounded-2xl border border-border/80 bg-card/85 shadow-sm xl:min-h-0"
+    >
+      <header className="shrink-0 space-y-3 border-b border-border/70 p-4">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <BarChart3 className="h-4 w-4" aria-hidden />
+          </span>
+          <div>
+            <h2 className="text-sm font-bold">AI usage</h2>
+            <p className="text-[11px] text-muted-foreground">Token consumption</p>
+          </div>
+        </div>
+        <UsagePeriodControl days={days} onChange={setDays} />
+      </header>
+      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4">
+        <UsageContent query={usageQuery} />
+      </div>
+    </aside>
+  );
+}
+
 export function AiUsageDialog({ compact = false }: { compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const [days, setDays] = useState<UsagePeriod>(30);
@@ -128,36 +197,8 @@ export function AiUsageDialog({ compact = false }: { compact?: boolean }) {
         </DialogHeader>
 
         <div className="space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-xs font-medium text-muted-foreground">Time period</p>
-            <div role="group" aria-label="Usage period" className="flex items-center gap-1 rounded-lg bg-muted/70 p-1">
-              {USAGE_PERIODS.map((period) => (
-                <Button
-                  key={period}
-                  type="button"
-                  variant={days === period ? 'secondary' : 'ghost'}
-                  size="sm"
-                  className="h-8 min-w-11 px-2 text-xs"
-                  aria-pressed={days === period}
-                  onClick={() => setDays(period)}
-                >
-                  {period}d
-                </Button>
-              ))}
-            </div>
-          </div>
-
-          {usageQuery.isError ? (
-            <ErrorState
-              error={usageQuery.error}
-              title="Usage unavailable"
-              onRetry={() => void usageQuery.refetch()}
-            />
-          ) : usageQuery.data ? (
-            <UsageSummary summary={usageQuery.data} isRefreshing={usageQuery.isFetching} />
-          ) : (
-            <UsageLoadingState />
-          )}
+          <UsagePeriodControl days={days} onChange={setDays} />
+          <UsageContent query={usageQuery} />
         </div>
       </DialogContent>
     </Dialog>

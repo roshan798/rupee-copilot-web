@@ -40,14 +40,20 @@ export function AppLayout() {
         </aside>
 
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <Topbar onOpenMenu={() => setMenuOpen(true)} />
+          <Topbar onOpenMenu={() => setMenuOpen(true)} fullWidth={isCopilotPage} />
           <main
             id="main"
-            className={`flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-9 ${
-              isCopilotPage ? 'h-[calc(100dvh-4rem)] min-h-0 overflow-hidden py-3 sm:py-4 lg:py-4' : ''
+            className={`flex-1 ${
+              isCopilotPage
+                ? 'h-[calc(100dvh-4rem)] min-h-0 overflow-hidden px-1 py-1 sm:px-2 sm:py-2'
+                : 'px-4 py-6 sm:px-6 lg:px-10 lg:py-9'
             }`}
           >
-            <div className={`mx-auto w-full max-w-7xl ${isCopilotPage ? 'flex h-full min-h-0 flex-col' : ''}`}>
+            <div
+              className={`mx-auto w-full ${
+                isCopilotPage ? 'flex h-full min-h-0 flex-col' : 'max-w-7xl'
+              }`}
+            >
               <ErrorBoundary resetKey={pathname}>
                 <Suspense fallback={<FullPageSpinner />}>
                   <Outlet />
